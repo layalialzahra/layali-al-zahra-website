@@ -40,6 +40,10 @@ export default async function handler(req, res) {
     const { createManualReviewsAdminHandler } = await import("../_lib/google-reviews-routes.js");
     return createManualReviewsAdminHandler()(req, res);
   }
+  if (req.query?.action === "seed-editorial-slate") {
+    const { createEditorialSlateSeedHandler } = await import("../_lib/editorial-slate-seed.js");
+    return createEditorialSlateSeedHandler()(req, res);
+  }
   if (req.query?.action === "service-categories") {
     const { createServiceCategoriesHandler } = await import("../_lib/service-categories-routes.js");
     return createServiceCategoriesHandler()(req, res);
@@ -54,11 +58,13 @@ export default async function handler(req, res) {
   try {
     const { getDb } = await import("../_lib/mongodb.js");
     const { CONTENT_TYPES, ensureContentIndexes, assertUniqueContentSlug, validateContentInput, serializeContent, toObjectId } = await import("../_lib/content.js");
+    const { promoteDueScheduledContent } = await import("../_lib/content-status.js");
     const db = await getDb();
     const collection = db.collection("content");
     ensureContentIndexes().catch((error) => console.error("Content index initialization failed", error));
 
     if (req.method === "GET") {
+      await promoteDueScheduledContent(collection);
       const id = req.query?.id;
       if (id) {
         const objectId = toObjectId(id);

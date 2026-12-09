@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import GoogleReviewsManager from "../../src/components/admin/GoogleReviewsManager";
@@ -17,7 +17,7 @@ test("manual review form creates a draft with reviewer, rating, date, text and d
   await screen.findByText("No reviews added yet");
   await userEvent.click(screen.getByRole("button", { name: /add google review/i }));
   await userEvent.type(screen.getByLabelText("Reviewer name"), "A Reviewer");
-  await userEvent.selectOptions(screen.getByLabelText("Rating"), "4");
+  await userEvent.selectOptions(within(screen.getByRole("form", { name: "Review editor" })).getByLabelText("Rating"), "4");
   fireEvent.change(screen.getByLabelText("Review date"), { target: { value: "2026-09-01" } });
   await userEvent.clear(screen.getByLabelText("Display order (lower appears first)"));
   await userEvent.type(screen.getByLabelText("Display order (lower appears first)"), "3");

@@ -1,0 +1,4 @@
+# Web3Forms public client-side form access key, verified in these historical lines.
+# https://docs.web3forms.com/getting-started/installation
+5077b2860dd5965dd8dda38cdc9c05a93ada3ca5:src/components/HomePage.tsx:generic-api-key:643
+d2556969824d8e1e06ec324e89eadb7a6ab8a135:src/components/HomePage.tsx:generic-api-key:643

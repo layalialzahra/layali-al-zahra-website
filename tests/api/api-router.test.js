@@ -72,7 +72,7 @@ test("dispatches review endpoints", async () => {
 });
 
 test("unknown and legacy diagnostic routes return 404 without invoking a handler", async () => {
-  for (const path of [["not-real"], ["test"]]) {
+  for (const path of [["not-real"], ["test"], ["admin", "google-reviews-sync"]]) {
     const { handler, calls } = setup();
     const res = response();
     await handler({ method: "GET", query: { path }, headers: {} }, res);
