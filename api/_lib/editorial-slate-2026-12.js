@@ -1,5 +1,4 @@
 // Editorial slate loaded by the admin-only seed action (see editorial-slate-seed.js).
-// Images are attached afterwards in the admin Edit screen, so featuredImage is empty here.
 export const EDITORIAL_SLATE_2026_12 = [
   {
     "type": "blog",
@@ -28,8 +27,9 @@ export const EDITORIAL_SLATE_2026_12 = [
       "nail care",
       "manicure Dubai"
     ],
-    "featuredImage": "",
-    "publishDate": "2026-11-30T06:00:00.000Z"
+    "featuredImage": "/content-images/december-2026/biab-vs-gel-extensions-which-nail-service-to-choose.webp",
+    "publishDate": "2026-11-30T06:00:00.000Z",
+    "socialImage": "https://www.layalialzahra.com/content-images/december-2026/biab-vs-gel-extensions-which-nail-service-to-choose.webp"
   },
   {
     "type": "news",
@@ -58,8 +58,9 @@ export const EDITORIAL_SLATE_2026_12 = [
       "haircare trends 2026",
       "Dubai salon"
     ],
-    "featuredImage": "",
-    "publishDate": "2026-12-02T06:00:00.000Z"
+    "featuredImage": "/content-images/december-2026/mintel-future-of-haircare-2026-scalp-care-prevention.webp",
+    "publishDate": "2026-12-02T06:00:00.000Z",
+    "socialImage": "https://www.layalialzahra.com/content-images/december-2026/mintel-future-of-haircare-2026-scalp-care-prevention.webp"
   },
   {
     "type": "blog",
@@ -88,8 +89,9 @@ export const EDITORIAL_SLATE_2026_12 = [
       "foundation matching",
       "Dubai salon"
     ],
-    "featuredImage": "",
-    "publishDate": "2026-12-04T06:00:00.000Z"
+    "featuredImage": "/content-images/december-2026/preparing-for-a-professional-makeup-appointment.webp",
+    "publishDate": "2026-12-04T06:00:00.000Z",
+    "socialImage": "https://www.layalialzahra.com/content-images/december-2026/preparing-for-a-professional-makeup-appointment.webp"
   },
   {
     "type": "blog",
@@ -118,8 +120,9 @@ export const EDITORIAL_SLATE_2026_12 = [
       "hair consultation",
       "Dubai hair salon"
     ],
-    "featuredImage": "",
-    "publishDate": "2026-12-07T06:00:00.000Z"
+    "featuredImage": "/content-images/december-2026/haircut-consultation-layers-and-face-framing-guide.webp",
+    "publishDate": "2026-12-07T06:00:00.000Z",
+    "socialImage": "https://www.layalialzahra.com/content-images/december-2026/haircut-consultation-layers-and-face-framing-guide.webp"
   },
   {
     "type": "news",
@@ -147,8 +150,9 @@ export const EDITORIAL_SLATE_2026_12 = [
       "holiday makeup",
       "makeup launch"
     ],
-    "featuredImage": "",
-    "publishDate": "2026-12-09T06:00:00.000Z"
+    "featuredImage": "/content-images/december-2026/sheglam-life-is-sweet-advent-calendar-2026.webp",
+    "publishDate": "2026-12-09T06:00:00.000Z",
+    "socialImage": "https://www.layalialzahra.com/content-images/december-2026/sheglam-life-is-sweet-advent-calendar-2026.webp"
   },
   {
     "type": "blog",
@@ -177,8 +181,9 @@ export const EDITORIAL_SLATE_2026_12 = [
       "natural henna",
       "skin safety"
     ],
-    "featuredImage": "",
-    "publishDate": "2026-12-11T06:00:00.000Z"
+    "featuredImage": "/content-images/december-2026/choosing-a-henna-design-for-an-event.webp",
+    "publishDate": "2026-12-11T06:00:00.000Z",
+    "socialImage": "https://www.layalialzahra.com/content-images/december-2026/choosing-a-henna-design-for-an-event.webp"
   },
   {
     "type": "blog",
@@ -207,8 +212,9 @@ export const EDITORIAL_SLATE_2026_12 = [
       "manicure safety",
       "Dubai salon"
     ],
-    "featuredImage": "",
-    "publishDate": "2026-12-14T06:00:00.000Z"
+    "featuredImage": "/content-images/december-2026/russian-manicure-what-to-ask-before-booking.webp",
+    "publishDate": "2026-12-14T06:00:00.000Z",
+    "socialImage": "https://www.layalialzahra.com/content-images/december-2026/russian-manicure-what-to-ask-before-booking.webp"
   },
   {
     "type": "news",
@@ -237,8 +243,9 @@ export const EDITORIAL_SLATE_2026_12 = [
       "nail art",
       "makeup trends"
     ],
-    "featuredImage": "",
-    "publishDate": "2026-12-16T06:00:00.000Z"
+    "featuredImage": "/content-images/december-2026/pinterest-beauty-trend-report-2026-hair-nails-makeup.webp",
+    "publishDate": "2026-12-16T06:00:00.000Z",
+    "socialImage": "https://www.layalialzahra.com/content-images/december-2026/pinterest-beauty-trend-report-2026-hair-nails-makeup.webp"
   },
   {
     "type": "news",
@@ -267,7 +274,8 @@ export const EDITORIAL_SLATE_2026_12 = [
       "professional haircare",
       "salon trends"
     ],
-    "featuredImage": "",
-    "publishDate": "2026-12-18T06:00:00.000Z"
+    "featuredImage": "/content-images/december-2026/beautyworld-dubai-2026-award-winners-and-hair-highlights.webp",
+    "publishDate": "2026-12-18T06:00:00.000Z",
+    "socialImage": "https://www.layalialzahra.com/content-images/december-2026/beautyworld-dubai-2026-award-winners-and-hair-highlights.webp"
   }
 ];
