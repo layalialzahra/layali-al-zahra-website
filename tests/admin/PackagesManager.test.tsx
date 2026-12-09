@@ -29,7 +29,7 @@ test("package manager saves category, exact display price, image fields, include
   await userEvent.type(screen.getByLabelText("Display order"), "7");
   await userEvent.click(screen.getByRole("button", { name: /save draft/i }));
   await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
-  expect(request.mock.calls[1][0]).toBe("/api/admin/packages");
+  expect(request.mock.calls[1][0]).toBe("/api/admin/content?action=managed-packages");
   expect(JSON.parse(String(request.mock.calls[1][1]?.body))).toMatchObject({
     title: "Silk Smooth Half Glow", category: "Silk Smooth Waxing Combos",
     priceLabel: "AED 187.95", imageUrl: "/silk-smooth-half-glow.webp",
@@ -77,7 +77,7 @@ test("package publication controls unpublish and republish explicitly through th
   await screen.findByText("Beauty Package Bloom");
   await userEvent.click(screen.getByRole("button", { name: /unpublish/i }));
   await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
-  expect(request.mock.calls[1][0]).toBe("/api/admin/packages?id=package-3");
+  expect(request.mock.calls[1][0]).toBe("/api/admin/content?action=managed-packages&id=package-3");
   expect(JSON.parse(String(request.mock.calls[1][1]?.body))).toEqual({ status: "draft" });
   expect(await screen.findByRole("button", { name: /^publish$/i })).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: /^publish$/i }));
@@ -111,6 +111,6 @@ test("package deletion requires confirmation and calls the package admin endpoin
   await screen.findByText("Beauty Package Petal");
   await userEvent.click(screen.getByRole("button", { name: /delete beauty package petal/i }));
   await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
-  expect(request.mock.calls[1][0]).toBe("/api/admin/packages?id=package-4");
+  expect(request.mock.calls[1][0]).toBe("/api/admin/content?action=managed-packages&id=package-4");
   expect(request.mock.calls[1][1]?.method).toBe("DELETE");
 });

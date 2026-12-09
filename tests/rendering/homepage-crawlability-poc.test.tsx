@@ -27,10 +27,10 @@ describe("homepage server rendering and hydration", () => {
     expect(html).not.toContain("opacity:0");
   });
 
-  it("keeps the existing hard-coded reviews as fallback when managed reviews are disabled", () => {
+  it("hides reviews when published review data is unavailable", () => {
     const html = render("/");
-    expect(html).toContain("Shauna Haberlin");
-    expect(html).toContain("My favourite salon in Dubai!");
+    expect(html).not.toContain("What Our Clients Say");
+    expect(html).not.toContain("Shauna Haberlin");
   });
 
   it("does not restore legacy reviews when managed mode has no published reviews", () => {

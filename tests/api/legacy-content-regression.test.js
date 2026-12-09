@@ -69,7 +69,7 @@ test("legacy admin/public routes retain publication gates and stable public URLs
 
 test("image upload regression suite remains part of the repository test command", async () => {
   const [packageJson, uploadTests] = await Promise.all([source("../../package.json"), source("./image-upload.test.js")]);
-  assert.ok(packageJson.includes('"test": "node --test tests && vitest run"'));
+  assert.equal(JSON.parse(packageJson).scripts.test, 'node --test && vitest run');
   assert.ok(uploadTests.includes("accepts supported image signatures"));
   assert.ok(uploadTests.includes("enforces the 4 MiB limit"));
   assert.ok(uploadTests.includes("storage failures and stream failures"));

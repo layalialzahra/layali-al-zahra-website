@@ -36,7 +36,7 @@ test("FAQ manager filters by the selected page and creates a FAQ for that page",
   await userEvent.click(screen.getByRole("button", { name: /save & publish/i }));
 
   await waitFor(() => expect(request).toHaveBeenCalledTimes(4));
-  expect(request.mock.calls[2][0]).toBe("/api/admin/faqs");
+  expect(request.mock.calls[2][0]).toBe("/api/admin/content?action=managed-faqs");
   expect(JSON.parse(String(request.mock.calls[2][1]?.body))).toMatchObject({
     pageKey: "offers", question: "Can I combine offers?", answer: "Check the offer terms.", status: "published",
   });

@@ -8,7 +8,7 @@ function response() {
 }
 function matches(doc, filter = {}) {
   return Object.entries(filter).every(([key, value]) => {
-    if (key === "category" && value && value.$regex) return value.$regex.test(String(doc.category || ""));
+    if (key === "category" && value && value.$regex) return new RegExp(value.$regex, value.$options || "").test(String(doc.category || ""));
     if (value && typeof value === "object" && "$type" in value) return typeof doc[key] === "string" && doc[key] !== "";
     return doc[key] === value;
   });
