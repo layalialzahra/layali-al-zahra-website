@@ -1,5 +1,6 @@
 import { getDb } from "./_lib/mongodb.js";
 import { ensureContentIndexes, serializeContent } from "./_lib/content.js";
+import { promoteDueScheduledContent } from "./_lib/content-status.js";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, max-age=0");
@@ -17,6 +18,7 @@ export default async function handler(req, res) {
     const page = Math.max(1, Number.parseInt(String(req.query?.page || "1"), 10) || 1);
     const limit = Math.min(24, Math.max(1, Number.parseInt(String(req.query?.limit || "12"), 10) || 12));
     const now = new Date();
+    await promoteDueScheduledContent(collection, now);
 
     if (slug) {
       const detailFilter = { $or: [{ status: "published" }, { status: "scheduled", publishDate: { $lte: now } }], slug };
