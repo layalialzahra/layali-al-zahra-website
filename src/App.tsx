@@ -21,7 +21,7 @@ const pageTitles: Record<string, string> = {
   home: 'Layali Al Zahra Beauty Lounge | Luxury Ladies Salon in Dubai', services: 'Beauty Services in Al Barsha, Dubai | Layali Al Zahra', packages: 'Beauty Packages & Deals | Layali Al Zahra Dubai', offers: 'Special Offers & Promotions | Layali Al Zahra Beauty Lounge', tips: 'Beauty Tips & Hair Care Advice | Layali Al Zahra Dubai', blog: 'Beauty Journal | Layali Al Zahra Dubai', news: 'Salon News | Layali Al Zahra Beauty Lounge', contact: 'Contact Us & Book Appointment | Layali Al Zahra Dubai', terms: 'Terms & Conditions | Layali Al Zahra Beauty Lounge', privacy: 'Privacy Policy | Layali Al Zahra Beauty Lounge', admin: 'Admin | Layali Al Zahra Beauty Lounge',
 };
 const cleanPath = (path: string) => path.replace(/\/+$/, '') || '/';
-const routeToPage = (pathname: string, hash = '') => { const path = cleanPath(pathname); if (path === '/admin') return 'admin'; if (path === '/beauty-tips') return 'tips'; if (path.startsWith('/beauty-tips/')) return `tip:${decodeURIComponent(path.slice('/beauty-tips/'.length))}`; if (path === '/blog') return 'blog'; if (path.startsWith('/blog/')) return `blog:${decodeURIComponent(path.slice('/blog/'.length))}`; if (path === '/news') return 'news'; if (path.startsWith('/news/')) return `news:${decodeURIComponent(path.slice('/news/'.length))}`; if (path === '/services') return 'services'; if (path === '/packages') return 'packages'; if (path === '/offers') return 'offers'; if (path === '/contact') return 'contact'; if (path === '/' || path === '/home') return 'home'; return hash || '404'; };
+const routeToPage = (pathname: string, hash = '') => { const path = cleanPath(pathname); if (path === '/admin') return 'admin'; if (path === '/beauty-tips') return 'tips'; if (path.startsWith('/beauty-tips/')) return `tip:${decodeURIComponent(path.slice('/beauty-tips/'.length))}`; if (path === '/blog') return 'blog'; if (path.startsWith('/blog/')) return `blog:${decodeURIComponent(path.slice('/blog/'.length))}`; if (path === '/news') return 'news'; if (path.startsWith('/news/')) return `news:${decodeURIComponent(path.slice('/news/'.length))}`; if (path === '/services') return 'services'; if (path === '/packages') return 'packages'; if (path === '/offers') return 'offers'; if (path === '/contact') return 'contact'; if (path === '/privacy-policy') return 'privacy'; if (path === '/' || path === '/home') return 'home'; return hash || '404'; };
 
 interface AppProps {
   initialPathname?: string;
@@ -35,7 +35,27 @@ export default function App({ initialPathname, initialReviews, initialSSR = fals
     const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
     return routeToPage(pathname, hash);
   });
-  useEffect(() => { const handleLocationChange = () => { const page = routeToPage(window.location.pathname, window.location.hash.slice(1)); setCurrentPage(page); const staticTitle = pageTitles[page] || pageTitles[page.split(':')[0]]; if (staticTitle) document.title = staticTitle; window.scrollTo({ top: 0, behavior: 'smooth' }); }; window.addEventListener('hashchange', handleLocationChange); window.addEventListener('popstate', handleLocationChange); handleLocationChange(); return () => { window.removeEventListener('hashchange', handleLocationChange); window.removeEventListener('popstate', handleLocationChange); }; }, []);
+  useEffect(() => {
+    const handleLocationChange = () => {
+      if (window.location.hash === '#privacy') {
+        window.history.replaceState(window.history.state, '', '/privacy-policy' + window.location.search);
+      }
+
+      const page = routeToPage(window.location.pathname, window.location.hash.slice(1));
+      setCurrentPage(page);
+      const staticTitle = pageTitles[page] || pageTitles[page.split(':')[0]];
+      if (staticTitle) document.title = staticTitle;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.addEventListener('hashchange', handleLocationChange);
+    window.addEventListener('popstate', handleLocationChange);
+    handleLocationChange();
+    return () => {
+      window.removeEventListener('hashchange', handleLocationChange);
+      window.removeEventListener('popstate', handleLocationChange);
+    };
+  }, []);
   useEffect(() => {
     if (currentPage !== 'admin') return;
     const style = document.createElement('style');
