@@ -87,7 +87,7 @@ import React from 'react';
             <p className="flex items-center justify-center gap-4 flex-wrap">
               <a href="#terms" className="hover:text-amber-400 transition-colors underline">Terms &amp; Conditions</a>
               <span className="text-rose-600">|</span>
-              <a href="#privacy" className="hover:text-amber-400 transition-colors underline">Privacy Policy</a>
+              <a href="/privacy-policy" className="hover:text-amber-400 transition-colors underline">Privacy Policy</a>
             </p>
           </div>
         </div>

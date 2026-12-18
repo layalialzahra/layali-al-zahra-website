@@ -11,6 +11,10 @@
       "destination": "/api/render-home"
     },
     {
+      "source": "/privacy-policy",
+      "destination": "/privacy-policy.html"
+    },
+    {
       "source": "/admin",
       "destination": "/"
     },

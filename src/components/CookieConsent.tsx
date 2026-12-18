@@ -42,7 +42,7 @@ import React, { useState, useEffect } from 'react';
           By continuing to use this site, you agree to our use of cookies in accordance with the UAE Personal Data
           Protection Law (PDPL).{' '}
           <a
-            href="#privacy"
+            href="/privacy-policy"
             style={{ color: '#fbbf24', textDecoration: 'underline', fontWeight: 600 }}
           >
             Learn more
