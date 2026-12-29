@@ -1,3 +1,4 @@
+import { openTracked } from '../tracking';
 import React, { useEffect, useState } from 'react';
   import { Sparkles } from 'lucide-react';
   import { Button } from './ui/button';
@@ -36,7 +37,7 @@ import { legacyFaqs } from '../data/legacy-faqs.js';
             {offersData.map((offer) => (
               <div key={offer.id} className="bg-white rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 group">
                 <div className="relative h-64 overflow-hidden">
-                  <img src={offer.image} alt={offer.title + ' — special offer at Layali Al Zahra Beauty Lounge, Dubai'} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" />
+                  <img loading="lazy" decoding="async" src={offer.image} alt={offer.title + ' — special offer at Layali Al Zahra Beauty Lounge, Dubai'} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" />
                   <div className="absolute top-4 right-4 bg-rose-500 text-white px-4 py-2 rounded-full shadow-lg font-semibold">
                     <Sparkles className="w-4 h-4 inline mr-1" />
                     {offer.badge}
@@ -47,7 +48,7 @@ import { legacyFaqs } from '../data/legacy-faqs.js';
                   <p className="text-gray-600 mb-4">{offer.description}</p>
                   <p className="text-amber-600 text-sm mb-4">{offer.validUntil}</p>
                   <Button
-                    onClick={() => window.open(offer.bookingUrl || 'https://store.zylu.co/business/layali-al-zahra-beauty-salon-llc/services', '_blank', 'noopener,noreferrer')}
+                    onClick={() => openTracked(offer.bookingUrl || 'https://store.zylu.co/business/layali-al-zahra-beauty-salon-llc/services', '_blank', 'noopener,noreferrer')}
                     className="w-full bg-rose-200 text-rose-900 hover:bg-amber-400 hover:text-white shadow-md"
                   >
                     Book Now
@@ -61,7 +62,7 @@ import { legacyFaqs } from '../data/legacy-faqs.js';
             <h2 className="font-tangerine text-5xl md:text-6xl mb-4">Don't Miss Out on These Amazing Deals!</h2>
             <p className="text-xl mb-6 max-w-2xl mx-auto">Contact us today to book your appointment and take advantage of our special offers</p>
             <Button
-              onClick={() => window.open('https://store.zylu.co/business/layali-al-zahra-beauty-salon-llc/services', '_blank')}
+              onClick={() => openTracked('https://store.zylu.co/business/layali-al-zahra-beauty-salon-llc/services', '_blank')}
               className="bg-rose-200 text-rose-900 hover:bg-amber-400 hover:text-white px-8 py-6 text-lg shadow-lg"
             >
               Book Now

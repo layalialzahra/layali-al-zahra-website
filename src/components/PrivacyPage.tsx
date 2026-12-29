@@ -7,7 +7,7 @@ import React from 'react';
             <div className="bg-white rounded-2xl shadow-lg p-8 md:p-12">
               <h1 className="font-tangerine text-5xl md:text-6xl text-rose-900 text-center mb-2">Privacy Policy</h1>
               <p className="text-center text-rose-400 mb-8 text-sm">Layali Al Zahra Beauty Salon LLC — Al Barsha 1, Dubai, UAE</p>
-              <p className="text-gray-500 text-sm text-center mb-10">Last updated: May 2026</p>
+              <p className="text-gray-500 text-sm text-center mb-10">Last updated: December 2026</p>
               <div className="space-y-8 text-gray-700 leading-relaxed">
                 <section>
                   <h2 className="text-rose-800 text-xl font-semibold mb-3">1. About This Policy</h2>
@@ -18,10 +18,10 @@ import React from 'react';
                   <h2 className="text-rose-800 text-xl font-semibold mb-3">2. Information We Collect</h2>
                   <p>We may collect the following types of personal information:</p>
                   <ul className="list-disc list-inside mt-3 space-y-2 text-gray-600">
-                    <li><strong>Contact details:</strong> your name, phone number, and WhatsApp number when you contact us or make a booking.</li>
+                    <li><strong>Contact details:</strong> your name, email address, phone number, and WhatsApp number when you contact us or make a booking.</li>
                     <li><strong>Appointment information:</strong> the date, time, and services you book.</li>
                     <li><strong>Communications:</strong> messages sent to us via WhatsApp, phone, or email.</li>
-                    <li><strong>Website usage data:</strong> anonymised data collected automatically through Google Analytics (such as pages visited and general location). This data does not personally identify you.</li>
+                    <li><strong>Website usage data:</strong> with your permission, Google Analytics and Meta Pixel may collect page views, device and browser information, cookie identifiers, approximate location and interactions such as booking or enquiry clicks.</li>
                   </ul>
                   <p className="mt-3">We do not collect sensitive personal data such as financial account details, biometric data, or health records.</p>
                 </section>
@@ -33,21 +33,23 @@ import React from 'react';
                     <li>To contact you regarding changes or reminders related to your booking.</li>
                     <li>To respond to enquiries you send us.</li>
                     <li>To send promotional messages about our services or offers, where you have not objected to receiving such communications.</li>
-                    <li>To analyse anonymous website traffic to improve our online presence (via Google Analytics).</li>
+                    <li>To understand website traffic and measure advertising and enquiry interactions (with your permission).</li>
                   </ul>
                   <p className="mt-3">We will not use your information for any purpose that is incompatible with those listed above without first informing you.</p>
                 </section>
                 <section>
                   <h2 className="text-rose-800 text-xl font-semibold mb-3">4. Cookies</h2>
-                  <p>Our website uses Google Analytics, which places cookies on your device to collect anonymous usage statistics. These cookies do not contain personally identifiable information. You may disable cookies through your browser settings at any time, though this may affect your browsing experience.</p>
+                  <p>Optional Google Analytics and Meta Pixel tags are enabled only when you accept optional cookies. You can reject them or change your choice at any time using Cookie preferences in the website footer. Essential site functions remain available without optional cookies.</p>
                 </section>
                 <section>
                   <h2 className="text-rose-800 text-xl font-semibold mb-3">5. Third-Party Services</h2>
                   <p>We use the following third-party platforms to deliver our services:</p>
                   <ul className="list-disc list-inside mt-3 space-y-2 text-gray-600">
-                    <li><strong>Fresha / Zylu:</strong> for online appointment booking. When you book through these platforms, their own privacy policies apply.</li>
+                    <li><strong>Zylu:</strong> for online appointment booking. When you book through these platforms, their own privacy policies apply.</li>
                     <li><strong>WhatsApp:</strong> for appointment communication. WhatsApp's own privacy policy governs data processed through their platform.</li>
-                    <li><strong>Google Analytics:</strong> for anonymous website analytics. Google's privacy policy applies to data collected through this service.</li>
+                    <li><strong>Google Analytics:</strong> for website analytics. Google's privacy policy applies to data collected through this service.</li>
+                    <li><strong>Meta Pixel:</strong> for advertising measurement and website interaction tracking, subject to your cookie choice. Meta’s privacy policy applies.</li>
+                    <li><strong>Web3Forms:</strong> processes submitted enquiry details so we can receive and respond to website messages.</li>
                   </ul>
                   <p className="mt-3">We do not sell, rent, or trade your personal information to any third party for marketing purposes. We do not share your information with third parties except as described above or when required by UAE law.</p>
                 </section>
@@ -79,7 +81,7 @@ import React from 'react';
                     <p>Shop No. 1, Tallal 11, Al Barsha 1, Dubai, UAE</p>
                     <p>Phone: <a href="tel:+971523706025" className="text-rose-600 hover:underline">+971 52 370 6025</a></p>
                     <p>Email: <a href="mailto:info@layalialzahra.com" className="text-rose-600 hover:underline">info@layalialzahra.com</a></p>
-                    <p>WhatsApp: <a href="https://wa.me/971563021231" className="text-rose-600 hover:underline">+971 56 302 1231</a></p>
+                    <p>WhatsApp: <a href="https://wa.me/971523706025" className="text-rose-600 hover:underline">+971 52 370 6025</a></p>
                   </div>
                 </section>
                 <section>

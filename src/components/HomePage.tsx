@@ -18,7 +18,7 @@ import React, { useState, useEffect } from 'react';
     {
       title: 'Hair Extensions',
       description: 'Clip, tape and stitch extensions for added length and volume',
-      image: 'https://images.unsplash.com/photo-1634449571017-5fecfd26ad76?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=1740',
+      image: 'https://images.unsplash.com/photo-1634449571017-5fecfd26ad76?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=800',
     },
     {
       title: 'Color & Highlights',
@@ -63,7 +63,7 @@ import React, { useState, useEffect } from 'react';
     {
       title: 'Makeup Services',
       description: 'Day, party, evening and bridal makeup by professional artists',
-      image: 'https://images.unsplash.com/photo-1614006659838-d4ca51cbd117?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=2670',
+      image: 'https://images.unsplash.com/photo-1614006659838-d4ca51cbd117?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=800',
     },
     {
       title: 'Henna & Mehandi',
@@ -165,22 +165,22 @@ import React, { useState, useEffect } from 'react';
     {
       title: 'Winter Hair Care',
       description: 'Keep your hair hydrated and healthy during dry winter months',
-      image: 'https://images.unsplash.com/photo-1634449571010-02389ed0f9b0?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=1740',
+      image: 'https://images.unsplash.com/photo-1634449571010-02389ed0f9b0?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=800',
     },
     {
       title: 'Nail Care Essentials',
       description: 'Daily tips for maintaining beautiful, healthy nails',
-      image: 'https://images.unsplash.com/photo-1633955726992-2b7c0d2d2a69?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=928',
+      image: 'https://images.unsplash.com/photo-1633955726992-2b7c0d2d2a69?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=800',
     },
     {
       title: 'Skincare Routine',
       description: 'Essential steps for glowing, healthy skin',
-      image: 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=1740',
+      image: 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=800',
     },
     {
       title: 'Makeup Application Tips',
       description: 'Professional techniques for flawless makeup',
-      image: 'https://images.unsplash.com/photo-1614006659838-d4ca51cbd117?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=2670',
+      image: 'https://images.unsplash.com/photo-1614006659838-d4ca51cbd117?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=800',
     },
   ];
 
@@ -257,7 +257,7 @@ import React, { useState, useEffect } from 'react';
                     ) : (
                       <>
                         <div className="h-64 overflow-hidden">
-                          <img src={item.image} alt={item.title} className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
+                          <img loading="lazy" decoding="async" src={item.image} alt={item.title} className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
                         </div>
                         <div className="p-6">
                           <h3 className="text-rose-900 mb-2">{item.title}</h3>
@@ -329,9 +329,7 @@ import React, { useState, useEffect } from 'react';
           <div className="container mx-auto px-4">
             <AutoCarousel items={servicesData} title="Our Services" disableInitialAnimation={disableInitialAnimations} />
             <div className="text-center mt-10">
-              <Button onClick={() => onNavigate('services')} className="bg-rose-500 hover:bg-rose-600 text-white px-8 py-3">
-                View All Services
-              </Button>
+              <Button asChild className="bg-rose-500 hover:bg-rose-600 text-white px-8 py-3"><a href="/services">View All Services</a></Button>
             </div>
           </div>
         </section>
@@ -341,9 +339,7 @@ import React, { useState, useEffect } from 'react';
           <div className="container mx-auto px-4">
             <AutoCarousel items={packagesData} title="Combos & Packages" disableInitialAnimation={disableInitialAnimations} />
             <div className="text-center mt-10">
-              <Button onClick={() => onNavigate('packages')} className="bg-rose-500 hover:bg-rose-600 text-white px-8 py-3">
-                View All Packages
-              </Button>
+              <Button asChild className="bg-rose-500 hover:bg-rose-600 text-white px-8 py-3"><a href="/packages">View All Packages</a></Button>
             </div>
           </div>
         </section>
@@ -353,9 +349,7 @@ import React, { useState, useEffect } from 'react';
           <div className="container mx-auto px-4">
             <AutoCarousel items={offersData} title="Special Offers" disableInitialAnimation={disableInitialAnimations} />
             <div className="text-center mt-10">
-              <Button onClick={() => onNavigate('offers')} className="bg-rose-500 hover:bg-rose-600 text-white px-8 py-3">
-                View All Offers
-              </Button>
+              <Button asChild className="bg-rose-500 hover:bg-rose-600 text-white px-8 py-3"><a href="/offers">View All Offers</a></Button>
             </div>
           </div>
         </section>

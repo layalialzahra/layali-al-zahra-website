@@ -1,3 +1,4 @@
+import { openTracked } from '../tracking';
 import React, { useEffect, useState } from 'react';
 import { Phone, MessageCircle, Download } from 'lucide-react';
 import { Button } from './ui/button';
@@ -48,7 +49,7 @@ export default function ServicesPage() {
               className="bg-white rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-shadow duration-300 cursor-pointer group"
             >
               <div className="h-64 overflow-hidden">
-                <img
+                <img loading="lazy" decoding="async"
                   src={service.image}
                   alt={service.title + ' — beauty service at Layali Al Zahra, Al Barsha, Dubai'}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
@@ -74,7 +75,7 @@ export default function ServicesPage() {
             </DialogHeader>
             {selectedService && (
               <div>
-                <img
+                <img loading="lazy" decoding="async"
                   src={selectedService.image}
                   alt={selectedService.title + ' — beauty service at Layali Al Zahra, Al Barsha, Dubai'}
                   className="w-full h-64 object-cover rounded-lg mb-6"
@@ -126,7 +127,7 @@ export default function ServicesPage() {
           <div className="flex flex-wrap justify-center gap-4">
             <Button
               onClick={() =>
-                window.open(
+                openTracked(
                   'https://store.zylu.co/business/layali-al-zahra-beauty-salon-llc/services',
                   '_blank'
                 )
@@ -144,7 +145,7 @@ export default function ServicesPage() {
             </Button>
             <Button
               onClick={() =>
-                window.open(
+                openTracked(
                   'https://wa.me/971523706025?text=Hi!%20I%E2%80%99d%20like%20to%20book%20an%20appointment%20at%20Layali%20Al%20Zahra%20Beauty%20Lounge.%20Could%20you%20please%20share%20the%20available%20slots%20and%20details%3F',
                   '_blank'
                 )
@@ -156,7 +157,7 @@ export default function ServicesPage() {
             </Button>
             <Button
               onClick={() =>
-                window.open(
+                openTracked(
                   'https://drive.google.com/file/d/1nakcllVMlJWBZr5ZLhyQuw2W2Ua93ZF0/view?usp=sharing',
                   '_blank'
                 )

@@ -1,3 +1,4 @@
+import { createSeoPageHandler, createSeoSitemapHandler } from "./_lib/seo-pages.js";
 import { createManagedContentHandler } from "./_lib/managed-content-routes.js";
 import { createServiceCategoriesHandler } from "./_lib/service-categories-routes.js";
 import { requireAdmin, sameOrigin } from "./_lib/auth.js";
@@ -37,6 +38,8 @@ export function createApiRouterHandler(options = {}) {
   const createReviewsPublic = options.createGoogleReviewsPublicHandler || createGoogleReviewsPublicHandler;
   const createHomepage = options.createHomepageRenderHandler || createHomepageRenderHandler;
   const routes = new Map([
+    ["seo-page", createSeoPageHandler()],
+    ["sitemap", createSeoSitemapHandler()],
     ["services", createManaged("service")],
     ["offers", createManaged("offer")],
     ["packages", createManaged("package")],

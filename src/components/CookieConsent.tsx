@@ -4,13 +4,15 @@ import React, { useState, useEffect } from 'react';
     const [visible, setVisible] = useState(false);
 
     useEffect(() => {
-      const accepted = localStorage.getItem('layali-cookie-consent');
+      let accepted = null; try { accepted = localStorage.getItem('layali-cookie-preferences-v2'); } catch {}
       if (!accepted) setVisible(true);
+      const reopen = () => setVisible(true); window.addEventListener('layali-cookie-settings', reopen); return () => window.removeEventListener('layali-cookie-settings', reopen);
     }, []);
 
-    const handleAccept = () => {
-      localStorage.setItem('layali-cookie-consent', 'accepted');
+    const save = (choice: string) => {
+      try { localStorage.setItem('layali-cookie-preferences-v2', choice); } catch {}
       setVisible(false);
+      window.dispatchEvent(new Event('layali-consent-change'));
     };
 
     if (!visible) return null;
@@ -38,9 +40,7 @@ import React, { useState, useEffect } from 'react';
         }}
       >
         <p style={{ margin: 0, fontSize: '14px', lineHeight: '1.6', maxWidth: '780px', color: '#fce7f3' }}>
-          We use cookies and similar technologies to analyse website traffic and improve your experience.
-          By continuing to use this site, you agree to our use of cookies in accordance with the UAE Personal Data
-          Protection Law (PDPL).{' '}
+          We use optional analytics and advertising cookies to measure visits and enquiries. You can accept or reject optional cookies.{' '}
           <a
             href="/privacy-policy"
             style={{ color: '#fbbf24', textDecoration: 'underline', fontWeight: 600 }}
@@ -49,7 +49,7 @@ import React, { useState, useEffect } from 'react';
           </a>
         </p>
         <button
-          onClick={handleAccept}
+          onClick={() => save('accepted')}
           style={{
             background: '#f43f5e',
             color: 'white',
@@ -64,8 +64,9 @@ import React, { useState, useEffect } from 'react';
             letterSpacing: '0.02em',
           }}
         >
-          Accept & Close
+          Accept optional cookies
         </button>
+        <button onClick={() => save('rejected')} style={{ background: 'transparent', color: 'white', border: '1px solid white', borderRadius: '6px', padding: '10px 24px', cursor: 'pointer' }}>Reject optional cookies</button>
       </div>
     );
   }

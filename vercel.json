@@ -11,59 +11,85 @@
       "destination": "/api/render-home"
     },
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
       "source": "/privacy-policy",
       "destination": "/privacy-policy.html"
     },
     {
       "source": "/admin",
-      "destination": "/"
+      "destination": "/api/seo-page?route=admin"
     },
     {
       "source": "/beauty-tips",
-      "destination": "/"
+      "destination": "/api/seo-page?route=beauty-tips"
     },
     {
       "source": "/beauty-tips/:slug",
-      "destination": "/"
+      "destination": "/api/seo-page?route=beauty-tips/:slug"
     },
     {
       "source": "/blog",
-      "destination": "/"
+      "destination": "/api/seo-page?route=blog"
     },
     {
       "source": "/blog/:slug",
-      "destination": "/"
+      "destination": "/api/seo-page?route=blog/:slug"
     },
     {
       "source": "/news",
-      "destination": "/"
+      "destination": "/api/seo-page?route=news"
     },
     {
       "source": "/news/:slug",
-      "destination": "/"
+      "destination": "/api/seo-page?route=news/:slug"
     },
     {
       "source": "/services",
-      "destination": "/"
+      "destination": "/api/seo-page?route=services"
     },
     {
       "source": "/packages",
-      "destination": "/"
+      "destination": "/api/seo-page?route=packages"
     },
     {
       "source": "/offers",
-      "destination": "/"
+      "destination": "/api/seo-page?route=offers"
     },
     {
       "source": "/contact",
-      "destination": "/"
+      "destination": "/api/seo-page?route=contact"
     },
     {
       "source": "/home",
       "destination": "/api/render-home"
+    },
+    {
+      "source": "/terms-and-conditions",
+      "destination": "/api/seo-page?route=terms-and-conditions"
     }
   ],
   "headers": [
+    {
+      "source": "/assets/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [
@@ -85,7 +111,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; img-src 'self' https://images.unsplash.com https://cdn.pixabay.com https://www.layalialzahra.com https://*.blob.vercel-storage.com https://www.facebook.com data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self' https://www.googletagmanager.com https://connect.facebook.net; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://www.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://api.web3forms.com https://connect.facebook.net https://www.facebook.com; frame-src https://www.google.com https://maps.google.com https://maps.googleapis.com; object-src 'none';"
+          "value": "default-src 'self'; img-src 'self' https://images.unsplash.com https://cdn.pixabay.com https://www.layalialzahra.com https://*.blob.vercel-storage.com https://www.facebook.com data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self' https://www.googletagmanager.com https://connect.facebook.net; connect-src 'self' https://*.google-analytics.com https://fonts.googleapis.com https://fonts.gstatic.com https://www.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://api.web3forms.com https://connect.facebook.net https://www.facebook.com; frame-src https://www.google.com https://maps.google.com https://maps.googleapis.com; object-src 'none';"
         }
       ]
     }

@@ -8,7 +8,7 @@ import React from 'react';
         <div className="container mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
             <div className="flex flex-col items-center md:items-start">
-              <img src={logo} alt="Layali Al Zahra Logo" className="h-20 mb-4" />
+              <img src={logo} loading="lazy" decoding="async" width={470} height={333} alt="Layali Al Zahra Logo" className="h-20 mb-4" style={{width:"auto"}} />
               <p className="text-rose-200 text-center md:text-left text-sm">
                 Luxury beauty services in the heart of Dubai
               </p>
@@ -85,9 +85,10 @@ import React from 'react';
           <div className="border-t border-rose-800 pt-8 text-center text-sm text-rose-200 space-y-2">
             <p>© 2025 Layali Al Zahra Beauty Salon LLC. All rights reserved.</p>
             <p className="flex items-center justify-center gap-4 flex-wrap">
-              <a href="#terms" className="hover:text-amber-400 transition-colors underline">Terms &amp; Conditions</a>
+              <a href="/terms-and-conditions" className="hover:text-amber-400 transition-colors underline">Terms &amp; Conditions</a>
               <span className="text-rose-600">|</span>
               <a href="/privacy-policy" className="hover:text-amber-400 transition-colors underline">Privacy Policy</a>
+              <span className="mx-2">|</span><button type="button" onClick={() => window.dispatchEvent(new Event('layali-cookie-settings'))} className="hover:text-amber-400 transition-colors underline">Cookie preferences</button>
             </p>
           </div>
         </div>
