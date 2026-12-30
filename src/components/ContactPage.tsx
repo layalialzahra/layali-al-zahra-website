@@ -24,14 +24,14 @@ import React, { useState } from 'react';
 
       const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!['www.layalialzahra.com','layalialzahra.com'].includes(window.location.hostname)) { setSubmitError('Preview only: enquiry validated. No email sent.'); return; }
         setIsSubmitting(true);
         setSubmitError('');
         try {
-          const response = await fetch('https://api.web3forms.com/submit', {
+          const response = await fetch('/api/enquiry', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify({
-              access_key: '020bb06c-0030-4a16-8ce7-6c9224cd5079',
               subject: 'New enquiry from Layali Al Zahra website',
               from_name: formData.name,
               name: formData.name,

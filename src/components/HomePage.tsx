@@ -1,375 +1,551 @@
-import React, { useState, useEffect } from 'react';
-  import { motion, AnimatePresence } from 'motion/react';
-  import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
-  import { Button } from './ui/button';
-  import { legacyHomepageReviews as reviewsData } from '../data/legacy-reviews.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import heroPhoto from '../assets/hero-layali.jpg';
+import haircutPhoto from '../assets/salon-haircut.jpg';
+import washPhoto from '../assets/salon-wash.jpg';
+import bridalPhoto from '../assets/salon-bridal.jpg';
+import finishPhoto from '../assets/salon-finish.jpg';
+import makeupPhoto from '../assets/makeup.jpg';
+import offerPortrait from '../assets/offer-editorial.jpg';
+import brandLogo from '../assets/logo-transparent.png';
+import brandLogoLight from '../assets/logo-transparent-light.png';
+import { legacyServicesData } from '../data/legacy-services.js';
+import { legacyPackagesData } from '../data/legacy-packages.js';
+import { legacyOffersData } from '../data/legacy-offers.js';
+import { loadPublicOffers, loadPublicPackages, loadPublicServices } from '../data/managed-content-public';
+import './homepage-editorial.css';
+import { CatalogDialog, JournalSection, FaqSection } from './EditorialSections';
+import './editorial-sections.css';
 
-  const servicesData = [
-    {
-      title: 'Hair Cuts',
-      description: 'Precision cuts tailored to your style and face shape',
-      image: '/hair-cuts.webp',
-    },
-    {
-      title: 'Hair Treatments',
-      description: 'Keratin, Botox, protein and luxury spa treatments for healthy hair',
-      image: '/hair-treatments.webp',
-    },
-    {
-      title: 'Hair Extensions',
-      description: 'Clip, tape and stitch extensions for added length and volume',
-      image: 'https://images.unsplash.com/photo-1634449571017-5fecfd26ad76?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=800',
-    },
-    {
-      title: 'Color & Highlights',
-      description: 'Balayage, ombre, highlights and full color services by expert stylists',
-      image: 'https://images.unsplash.com/photo-1707812343087-c9ff9e5abb43?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=774',
-    },
-    {
-      title: 'Hand & Foot Care',
-      description: 'Classic, French, paraffin and luxury spa manicure and pedicure',
-      image: '/hand-foot-care.webp',
-    },
-    {
-      title: 'Gelish & Gel Nails',
-      description: 'Long-lasting gelish, gel extensions, BIAB and Russian manicure',
-      image: '/gelish.webp',
-    },
-    {
-      title: 'Acrylic & Nail Art',
-      description: 'Full sets, refills and creative nail art in acrylic and soft gel',
-      image: '/acrylic-nails.webp',
-    },
-    {
-      title: 'Eyelash & Brow',
-      description: 'Lash extensions, lifting, lamination, threading and tinting',
-      image: '/eyelash-brow.webp',
-    },
-    {
-      title: 'Hair Removal',
-      description: 'Halawa, waxing and bleaching for silky smooth skin',
-      image: '/hair-removal.webp',
-    },
-    {
-      title: 'Facial & Skin',
-      description: 'Hydra facials, Skyendor, Bioesthe and signature glow treatments',
-      image: '/facial-skin.webp',
-    },
-    {
-      title: 'Massage Services',
-      description: 'Head, back, foot, body and Ayurvedic massages for total relaxation',
-      image: '/massage-services.webp',
-    },
-    {
-      title: 'Makeup Services',
-      description: 'Day, party, evening and bridal makeup by professional artists',
-      image: 'https://images.unsplash.com/photo-1614006659838-d4ca51cbd117?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=800',
-    },
-    {
-      title: 'Henna & Mehandi',
-      description: 'Traditional and Eid henna designs for hands and hair',
-      image: '/henna-mehandi.webp',
-    },
-    {
-      title: 'Little Ladies',
-      description: 'Gentle, fun beauty services specially designed for girls under 10',
-      image: '/little-ladies.webp',
-    },
-  ];
+export interface HomePageReview {
+  title: string;
+  initials: string;
+  description: string;
+  image?: string;
+  isPublished?: boolean;
+  rating?: number | null;
+}
 
-  const packagesData = [
-    {
-      title: 'Beauty Package – Bud',
-      description: 'A fresh introduction to our signature beauty treatments',
-      validUntil: 'AED 229',
-      image: '/beauty-package-bud.webp',
-    },
-    {
-      title: 'Beauty Package – Blossom',
-      description: 'Step up your glow with this popular mid-tier package',
-      validUntil: 'AED 279',
-      image: '/beauty-package-blossom.webp',
-    },
-    {
-      title: 'Beauty Package – Petal',
-      description: 'A curated selection of our most-loved beauty services',
-      validUntil: 'AED 319',
-      image: '/beauty-package-petal.webp',
-    },
-    {
-      title: 'Beauty Package – Bloom',
-      description: 'A premium full-day indulgence with our top-tier services',
-      validUntil: 'AED 499',
-      image: '/beauty-package-bloom.webp',
-    },
-    {
-      title: 'Beauty Package – Flourish',
-      description: 'Our ultimate luxury head-to-toe pampering session',
-      validUntil: 'AED 599',
-      image: '/beauty-package-flourish.webp',
-    },
-    {
-      title: 'Gelish Mani + Pedi + Foot Massage',
-      description: 'Gelish manicure, gelish pedicure and relaxing foot massage combo',
-      validUntil: 'AED 300',
-      image: '/gelish-mani-pedi.webp',
-    },
-    {
-      title: 'Silk Smooth Full Glow',
-      description: 'Full arms + half legs + underarms waxing combo — silky smooth',
-      validUntil: 'AED 208.95',
-      image: '/silk-smooth-full-glow.webp',
-    },
-    {
-      title: 'Midday Glow – Relaxing Body Massage',
-      description: 'A one-hour full body relaxation massage at a special midday price',
-      validUntil: 'AED 200',
-      image: '/midday-body-massage.webp',
-    },
-  ];
+interface HomePageProps {
+  onNavigate: (page: string) => void;
+  reviews?: HomePageReview[];
+  disableInitialAnimations?: boolean;
+}
 
-  const offersData = [
-    {
-      title: 'Monday Offer – Acrylic Mani + Pedi',
-      description: 'Treat yourself every Monday with our unbeatable acrylic mani & pedi combo',
-      validUntil: 'Every Monday – AED 105',
-      image: '/monday-acrylic-mani-pedi.webp',
-    },
-    {
-      title: 'Monday Offer – Hair Wash + Blow Dry',
-      description: 'Start your week looking fabulous with a luxurious wash and blow dry',
-      validUntil: 'Every Monday – AED 99',
-      image: '/monday-hair-wash-blow-dry.webp',
-    },
-    {
-      title: 'Monday Offer – Acrylic Full Set (Color)',
-      description: 'Get stunning full color acrylic nails at our exclusive Monday price',
-      validUntil: 'Every Monday – AED 269',
-      image: '/monday-acrylic-full-set.webp',
-    },
-    {
-      title: 'Midday Offer – Relaxing Body Massage',
-      description: 'Recharge your afternoon with a soothing body massage at a special price',
-      validUntil: 'Midday Special – AED 178.50',
-      image: '/midday-relaxing-body-massage.webp',
-    },
-    {
-      title: 'Midday Offer – Hot Oil Head Massage',
-      description: 'Unwind midday with our nourishing hot oil head massage',
-      validUntil: 'Midday Special – AED 84',
-      image: '/midday-offer-hot-oil.webp',
-    },
-  ];
+const bookingUrl = 'https://store.zylu.co/business/layali-al-zahra-beauty-salon-llc/services';
+const menuItems = [
+  { label: 'Services', href: '#services' },
+  { label: 'Packages', href: '#packages' },
+  { label: 'Offers', href: '#offers' },
+  { label: 'Journal', href: '#journal' },
+  { label: 'Find us', href: '#contact' },
+];
+interface ServiceCategoryCard {
+  id: string;
+  name: string;
+  detail: string;
+  image: string;
+  alt: string;
+}
 
-  const tipsData = [
-    {
-      title: 'Winter Hair Care',
-      description: 'Keep your hair hydrated and healthy during dry winter months',
-      image: 'https://images.unsplash.com/photo-1634449571010-02389ed0f9b0?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=800',
-    },
-    {
-      title: 'Nail Care Essentials',
-      description: 'Daily tips for maintaining beautiful, healthy nails',
-      image: 'https://images.unsplash.com/photo-1633955726992-2b7c0d2d2a69?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=800',
-    },
-    {
-      title: 'Skincare Routine',
-      description: 'Essential steps for glowing, healthy skin',
-      image: 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=800',
-    },
-    {
-      title: 'Makeup Application Tips',
-      description: 'Professional techniques for flawless makeup',
-      image: 'https://images.unsplash.com/photo-1614006659838-d4ca51cbd117?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=800',
-    },
-  ];
+function mapServiceCategories(items: any[]): ServiceCategoryCard[] {
+  return items.map((item) => {
+    const name = String(item.title || '').trim();
+    const id = String(item.id || name);
+    const legacy = legacyServicesData.find((service) => service.id === id || service.title === name);
+    const count = Array.isArray(item.subservices) ? item.subservices.length : 0;
+    return {
+      id: id || name,
+      name,
+      detail: count ? `${count} ${count === 1 ? 'service' : 'services'}` : '',
+      image: String(item.image || legacy?.image || ''),
+      alt: `${name} at Layali Al Zahra Beauty Salon`,
+    };
+  }).filter((service) => service.name && service.image);
+}
 
-  export interface HomePageReview {
-    title: string;
-    initials: string;
-    description: string;
-    image?: string;
-    isPublished?: boolean;
-    rating?: number | null;
-  }
+const fallbackServiceCategories = mapServiceCategories(legacyServicesData);
 
-  interface HomePageProps {
-    onNavigate: (page: string) => void;
-    reviews?: HomePageReview[];
-    disableInitialAnimations?: boolean;
-  }
+type HomePackage = (typeof legacyPackagesData)[number] & { bookingUrl?: string };
+const packageCarouselItems = (items: HomePackage[]) => items.filter((item) => item?.title && item.image);
+type HomeOffer = (typeof legacyOffersData)[number] & { bookingUrl?: string };
+const offerCarouselItems = (items: HomeOffer[]) => items.filter((item) => item?.title && item.image);
 
-  function AutoCarousel({ items, title, isReview = false, disableInitialAnimation = false }: { items: any[]; title: string; isReview?: boolean; disableInitialAnimation?: boolean }) {
-    const [currentIndex, setCurrentIndex] = useState(0);
+const mapUrl = 'https://www.google.com/maps/place/Layali+Al+Zahra+Beauty+Lounge/@25.1060274,55.1981324,18z/data=!4m6!3m5!1s0x3e5f6b605b77aaa5:0x61889b1cddafac75!8m2!3d25.1067745!4d55.1988388!16s%2Fg%2F11xzsd5pcx';
 
-    useEffect(() => {
-      const interval = setInterval(() => {
-        setCurrentIndex((prev) => (prev + 1) % items.length);
-      }, 4000);
-      return () => clearInterval(interval);
-    }, [items.length]);
 
-    const handleNext = () => setCurrentIndex((prev) => (prev + 1) % items.length);
-    const handlePrev = () => setCurrentIndex((prev) => (prev - 1 + items.length) % items.length);
 
-    const getVisibleItems = () => (typeof window !== 'undefined' && window.innerWidth < 768 ? 1 : 3);
-    const [itemsToShow, setItemsToShow] = useState(3);
+function selectReviewExcerpt(text: string) {
+  const normalized = text.trim().replace(/\s+/g, ' ');
+  if (!normalized) return '';
+  const sentences = normalized.match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.map((part) => part.trim()) || [];
+  const excerpt = sentences.find((part) => part.length >= 34 && part.length <= 100) || sentences.find((part) => part.length > 18 && part.length <= 100);
+  if (excerpt) return excerpt;
+  if (normalized.length <= 100) return normalized;
+  return `${normalized.slice(0, 97).replace(/\s+\S*$/, '')}…`;
+}
 
-    useEffect(() => {
-      const handleResize = () => setItemsToShow(getVisibleItems());
-      window.addEventListener('resize', handleResize);
-      return () => window.removeEventListener('resize', handleResize);
-    }, []);
+function Wordmark({ inverse = false }: { inverse?: boolean }) {
+  return <a className={`lz-wordmark${inverse ? ' lz-wordmark--inverse' : ''}`} href="#top" aria-label="Layali Al Zahra home">
+    <img src={inverse ? brandLogoLight : brandLogo} alt="Layali Al Zahra Beauty Salon" />
+  </a>;
+}
 
-    return (
-      <div className="relative">
-        <h2 className="font-tangerine text-5xl md:text-7xl text-rose-900 text-center mb-12">{title}</h2>
-        <div className="relative max-w-6xl mx-auto">
-          <div className={`grid gap-6 ${itemsToShow === 1 ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-3'}`}>
-            <AnimatePresence mode="wait" initial={!disableInitialAnimation}>
-              {Array.from({ length: itemsToShow }).map((_, offset) => {
-                const index = (currentIndex + offset) % items.length;
-                const item = items[index];
-                return (
-                  <motion.div
-                    key={`${title}-${index}`}
-                    initial={{ opacity: 0, x: 50 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -50 }}
-                    transition={{ duration: 0.5, delay: offset * 0.1 }}
-                    className="bg-white rounded-lg overflow-hidden shadow-lg"
-                  >
-                    {isReview ? (
-                      <div className="p-6">
-                        <div className="flex items-center mb-4">
-                          <div className="w-12 h-12 bg-rose-200 rounded-full flex items-center justify-center text-rose-700 mr-3 font-semibold">
-                            {item.initials}
-                          </div>
-                          <div>
-                            <h4 className="text-gray-900">{item.title}</h4>
-                            <div className="flex text-amber-500">
-                              {Array.from({ length: Number.isInteger(item.rating) ? Math.max(0, Math.min(5, item.rating)) : item.rating === null ? 0 : 5 }, (_, i) => <span key={i}>★</span>)}
-                            </div>
-                          </div>
-                        </div>
-                        <p className="text-gray-600 text-sm">{item.description}</p>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="h-64 overflow-hidden">
-                          <img loading="lazy" decoding="async" src={item.image} alt={item.title} className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
-                        </div>
-                        <div className="p-6">
-                          <h3 className="text-rose-900 mb-2">{item.title}</h3>
-                          <p className="text-gray-600 mb-2">{item.description}</p>
-                          {item.validUntil && <p className="text-amber-600 text-sm">{item.validUntil}</p>}
-                        </div>
-                      </>
-                    )}
-                  </motion.div>
-                );
+function PanelHeader({ inverse = false, menuOpen, setMenuOpen }: {
+  inverse?: boolean;
+  menuOpen: boolean;
+  setMenuOpen: (open: boolean) => void;
+}) {
+  return <div className={`lz-panel-header${inverse ? ' lz-panel-header--inverse' : ''}`}>
+    <Wordmark inverse={inverse} />
+    <nav className="lz-panel-nav" aria-label="Main navigation">
+      {menuItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
+    </nav>
+    <a className="lz-panel-book" href={bookingUrl} target="_blank" rel="noreferrer">Book a visit</a>
+    <button className={`lz-menu-toggle${menuOpen ? ' is-open' : ''}`} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls={`lz-mobile-nav${inverse ? '-open' : ''}`}>
+      <svg viewBox="0 0 44 34" aria-hidden="true" focusable="false">
+        <defs><linearGradient id={`lz-ribbon${inverse ? '-light' : ''}`} x1="0" x2="1"><stop stopColor="#245a86" /><stop offset="1" stopColor="#c63f78" /></linearGradient></defs>
+        <path d="M4 10C12 2 23 5 40 13" stroke={`url(#lz-ribbon${inverse ? '-light' : ''})`} />
+        <path d="M4 18C14 26 26 25 40 18" stroke={`url(#lz-ribbon${inverse ? '-light' : ''})`} />
+        <path d="M10 27C19 31 29 29 37 24" stroke={`url(#lz-ribbon${inverse ? '-light' : ''})`} />
+      </svg>
+    </button>
+    <AnimatePresence>
+    {menuOpen && <motion.nav className="lz-mobile-nav" id={`lz-mobile-nav${inverse ? '-open' : ''}`} aria-label="Mobile navigation" initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }} animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }} exit={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }} transition={{ duration: 0.52, ease: [0.7, 0, 0.2, 1] }}>
+      {menuItems.map((item) => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>)}
+      <a href={bookingUrl} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>Book a visit</a>
+    </motion.nav>}
+    </AnimatePresence>
+  </div>;
+}
+
+export default function HomePage({ onNavigate, reviews, disableInitialAnimations = false }: HomePageProps) {
+  const openingTrack = useRef<HTMLElement>(null);
+  const serviceStage = useRef<HTMLDivElement>(null);
+  const packageStage = useRef<HTMLDivElement>(null);
+  const packageCarouselInteracted = useRef(false);
+  const reducedMotion = Boolean(useReducedMotion());
+  const servicesInView = useInView(serviceStage, { amount: 0.12, margin: '0px 0px -12% 0px' });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  useEffect(()=>{const update=()=>setPastHero(window.scrollY > (openingTrack.current?.offsetHeight||window.innerHeight)-20);window.addEventListener('scroll',update,{passive:true});update();return()=>window.removeEventListener('scroll',update)},[]);
+  const [featureActive, setFeatureActive] = useState(false);
+  const [featureVisible, setFeatureVisible] = useState(false);
+  const [services, setServices] = useState<ServiceCategoryCard[]>(fallbackServiceCategories);
+  const [serviceData, setServiceData] = useState<any[]>(legacyServicesData);
+  const [catalog, setCatalog] = useState<{mode:'services'|'packages'|'offers';selected?:any}|null>(null);
+  const [packages, setPackages] = useState<HomePackage[]>(legacyPackagesData);
+  const [offers, setOffers] = useState<HomeOffer[]>(legacyOffersData);
+  
+  const [packageIndex, setPackageIndex] = useState(0);
+  const [packageDirection, setPackageDirection] = useState(1);
+  const [packageStageWidth, setPackageStageWidth] = useState(0);
+  const [packagePaused, setPackagePaused] = useState(false);
+  const [offerIndex, setOfferIndex] = useState(0);
+  const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
+  const [contactSubmitting, setContactSubmitting] = useState(false);
+  const [contactStatus, setContactStatus] = useState<{ message: string; success: boolean } | null>(null);
+  const [publicReviews, setPublicReviews] = useState<HomePageReview[] | undefined>(reviews);
+  const [reviewIndex, setReviewIndex] = useState(0);
+  const [reviewPaused, setReviewPaused] = useState(false);
+  const [reviewDirection, setReviewDirection] = useState(1);
+  const [serviceIndex, setServiceIndex] = useState(0);
+  const [serviceDirection, setServiceDirection] = useState(1);
+  const [servicePaused, setServicePaused] = useState(false);
+  const [serviceRevealPlayed, setServiceRevealPlayed] = useState(false);
+  const [serviceStageWidth, setServiceStageWidth] = useState(0);
+  const compactServiceStage = serviceStageWidth > 0 && serviceStageWidth <= 1000;
+  const serviceOffsets = compactServiceStage && services.length >= 5 ? [-2, -1, 0, 1, 2] : services.length >= 9 ? [-4, -3, -2, -1, 0, 1, 2, 3, 4] : services.length >= 7 ? [-3, -2, -1, 0, 1, 2, 3] : services.length >= 5 ? [-2, -1, 0, 1, 2] : services.map((_, index) => index - Math.floor((services.length - 1) / 2));
+  const serviceStep = serviceStageWidth * (serviceStageWidth <= 700 ? 0.44 : compactServiceStage ? 0.27 : 0.132);
+  const visibleServiceCards = serviceOffsets.map((offset) => ({
+    offset,
+    index: (serviceIndex + offset + services.length) % services.length,
+    service: services[(serviceIndex + offset + services.length) % services.length],
+  })).filter((entry) => entry.service);
+  const { scrollYProgress } = useScroll({ target: openingTrack, offset: ['start start', 'end end'] });
+  const easedProgress = useSpring(scrollYProgress, { stiffness: 32, damping: 30, mass: 1.05 });
+  const sceneProgress = useTransform(easedProgress, (value) => (reducedMotion ? 0 : value));
+  const cardScale = useTransform(sceneProgress, [0, 0.9], [0.975, 1]);
+  const cardLift = useTransform(sceneProgress, [0, 0.9], [5, 0]);
+  const cardRadius = useTransform(sceneProgress, [0, 0.9], [24, 14]);
+  const coverOpacity = useTransform(sceneProgress, [0, 0.22, 0.43], [1, 1, 0]);
+  const coverPhotoScale = useTransform(sceneProgress, [0, 0.43], [1, 1.055]);
+  const coverCopyY = useTransform(sceneProgress, [0, 0.4], [0, -12]);
+  const featureOpacity = useTransform(sceneProgress, [0.22, 0.43], [0, 1]);
+  const featureY = useTransform(sceneProgress, [0.2, 0.43], [18, 0]);
+  const portraitOneY = useTransform(sceneProgress, [0.23, 0.44], [20, 0]);
+  const portraitTwoY = useTransform(sceneProgress, [0.23, 0.46], [28, 0]);
+  const portraitThreeY = useTransform(sceneProgress, [0.23, 0.45], [14, 0]);
+
+  useMotionValueEvent(easedProgress, 'change', (value) => {
+    if (!reducedMotion) {
+      setFeatureVisible(value > 0.2);
+      setFeatureActive(value > 0.45);
+    }
+  });
+
+  useEffect(() => {
+    let active = true;
+    void loadPublicServices().then((items) => {
+      if (active) { setServiceData(items); setServices(mapServiceCategories(items)); }
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void loadPublicOffers().then((items) => {
+      if (active) setOffers(items as HomeOffer[]);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void loadPublicPackages().then((loadedPackages) => {
+      if (!active) return;
+      setPackages(loadedPackages as HomePackage[]);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const featuredPackages = useMemo(() => packageCarouselItems(packages), [packages]);
+  const featuredOffers = useMemo(() => offerCarouselItems(offers), [offers]);
+  const visibleOffers = Array.from({ length: Math.min(4, featuredOffers.length) }, (_, offset) => ({
+    item: featuredOffers[(offerIndex + offset + featuredOffers.length) % featuredOffers.length],
+    offset,
+  })).filter(({ item }) => item);
+
+  const moveOffer = (direction: number) => {
+    if (featuredOffers.length < 2) return;
+    setOfferIndex((index) => (index + direction + featuredOffers.length) % featuredOffers.length);
+  };
+
+  const compactPackageCarousel = packageStageWidth > 0 && packageStageWidth <= 700;
+  const packageCardCount = compactPackageCarousel ? 3 : 5;
+  const packageOffsets = featuredPackages.length < packageCardCount
+    ? Array.from({ length: featuredPackages.length }, (_, index) => index - Math.floor((featuredPackages.length - 1) / 2))
+    : compactPackageCarousel ? [-1, 0, 1] : [-2, -1, 0, 1, 2];
+  const packageStep = compactPackageCarousel ? packageStageWidth * 0.34 : Math.min(packageStageWidth * 0.2, 244);
+  const visiblePackageCards = packageOffsets.map((offset) => ({
+    offset,
+    item: featuredPackages[(packageIndex + offset + featuredPackages.length) % featuredPackages.length],
+  })).filter(({ item }) => item);
+
+  useEffect(() => {
+    const stage = packageStage.current;
+    if (!stage) return;
+    const measure = () => setPackageStageWidth(stage.getBoundingClientRect().width);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => { setPackageIndex(0); }, [featuredPackages.length]);
+
+  useEffect(() => {
+    if (featuredPackages.length < 2 || packagePaused || reducedMotion || catalog) return;
+    const timer = window.setInterval(() => movePackageRef.current(1), 5600);
+    return () => window.clearInterval(timer);
+  }, [featuredPackages.length, packagePaused, reducedMotion, catalog]);
+
+  useEffect(() => {
+    const stage = serviceStage.current;
+    if (!stage) return;
+    const measure = () => setServiceStageWidth(stage.getBoundingClientRect().width);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    setServiceIndex(0);
+  }, [services.length]);
+
+  useEffect(() => {
+    if (servicesInView) setServiceRevealPlayed(true);
+  }, [servicesInView]);
+
+  useEffect(() => {
+    if (reviews !== undefined) { setPublicReviews(reviews); return; }
+    let active = true;
+    fetch('/api/published-google-reviews')
+      .then((response) => response.json())
+      .then((data) => {
+        if (!active) return;
+        const items = Array.isArray(data.items) ? data.items : [];
+        setPublicReviews(items.map((item: any) => {
+          const title = typeof item.authorName === 'string' && item.authorName.trim() ? item.authorName.trim() : 'Client';
+          const initials = title.split(/\s+/).slice(0, 2).map((part: string) => part[0] || '').join('').toUpperCase();
+          return { title, initials, description: String(item.reviewText || ''), rating: Number.isInteger(item.rating) ? item.rating : null, isPublished: true };
+        }));
+      })
+      .catch(() => { if (active) setPublicReviews([]); });
+    return () => { active = false; };
+  }, [reviews]);
+
+  const visibleReviews = (publicReviews || []).filter((review) => review.isPublished !== false && review.description.trim());
+  useEffect(() => {
+    setReviewIndex(0);
+  }, [visibleReviews.length]);
+  useEffect(() => {
+    if (visibleReviews.length < 2 || reviewPaused || reducedMotion) return;
+    const timer = window.setInterval(() => setReviewIndex((index) => (index + 1) % visibleReviews.length), 7000);
+    return () => window.clearInterval(timer);
+  }, [visibleReviews.length, reviewPaused, reducedMotion]);
+  useEffect(() => {
+    if (!servicesInView || services.length < 2 || servicePaused || reducedMotion) return;
+    const timer = window.setInterval(() => {
+      moveServiceRef.current(1);
+    }, 6400);
+    return () => window.clearInterval(timer);
+  }, [servicesInView, services.length, servicePaused, reducedMotion]);
+  const moveReview = (direction: number) => {
+    setReviewDirection(direction);
+    setReviewIndex((index) => (index + direction + visibleReviews.length) % visibleReviews.length);
+  };
+  const moveService = (direction: number) => {
+    setServiceDirection(direction);
+    setServiceIndex((index) => (index + direction + services.length) % services.length);
+  };
+  const movePackage = (direction: number) => {
+    if (featuredPackages.length < 2) return;
+    packageCarouselInteracted.current = true;
+    setPackageDirection(direction || 1);
+    setPackageIndex((index) => (index + direction + featuredPackages.length) % featuredPackages.length);
+  };
+  const movePackageRef = useRef(movePackage);
+  movePackageRef.current = movePackage;
+  const moveServiceRef = useRef(moveService);
+  moveServiceRef.current = moveService;
+  const featuredReview = visibleReviews[reviewIndex];
+  const reviewExcerpt = selectReviewExcerpt(featuredReview?.description || '');
+  const backgroundStyle = { '--lz-backdrop': `url(${heroPhoto})`, '--lz-page-backdrop': `url(${washPhoto})` } as React.CSSProperties;
+  const servicePose = (offset: number) => {
+    const distance = Math.abs(offset);
+    const opacity = compactServiceStage ? (distance <= 1 ? (distance === 0 ? 1 : 0.86) : 0) : distance <= 2 ? (distance === 0 ? 1 : 0.94 - distance * 0.04) : distance === 3 ? 0.62 : 0;
+    return {
+      x: offset * serviceStep,
+      y: compactServiceStage ? distance * 9 : distance * 13,
+      scale: compactServiceStage ? (distance === 0 ? 1 : 0.78) : distance === 0 ? 1 : distance === 1 ? 0.9 : distance === 2 ? 0.78 : distance === 3 ? 0.65 : 0.52,
+      rotateY: compactServiceStage ? -offset * 12 : -offset * 9,
+      rotateZ: compactServiceStage ? -offset * 1.2 : -offset * 1.7,
+      opacity,
+    };
+  };
+  const packagePose = (offset: number) => {
+    const distance = Math.abs(offset);
+    return {
+      x: offset * packageStep,
+      y: distance * (compactPackageCarousel ? 13 : 20),
+      scale: distance === 0 ? 1 : compactPackageCarousel ? .72 : distance === 1 ? .84 : .68,
+      rotateZ: compactPackageCarousel ? -offset * 2.3 : -offset * 2.8,
+      rotateY: -offset * 7,
+      opacity: distance === 0 ? 1 : compactPackageCarousel ? .56 : distance === 1 ? .88 : .58,
+    };
+  };
+
+  return (
+    <div className="layali-home-page" id="top" style={backgroundStyle}>
+      {pastHero&&<nav className="lz-floating-nav" aria-label="Quick navigation">{menuItems.map(item=><a key={item.href} href={item.href}>{item.label}</a>)}<a className="lz-floating-book" href={bookingUrl} target="_blank" rel="noreferrer">Book</a></nav>}
+      <section className="lz-opening-track" ref={openingTrack} aria-label="Layali Al Zahra Beauty Lounge">
+        <div className="lz-opening-stage">
+          <div className="lz-atmosphere" aria-hidden="true" />
+          <div className="lz-atmosphere-word" aria-hidden="true">LAYALI AL ZAHRA</div>
+          <motion.article className="lz-scene-card" style={{ scale: cardScale, y: cardLift, borderRadius: cardRadius }}>
+            <motion.section className="lz-cover" style={{ opacity: coverOpacity, visibility: featureActive ? 'hidden' : 'visible' }} aria-hidden={featureActive}>
+              <motion.img className="lz-cover__photo" src={heroPhoto} alt="A guest enjoying a quiet moment in a warm, softly lit salon" fetchpriority="high" style={{ scale: coverPhotoScale }} />
+              <div className="lz-cover__shade" aria-hidden="true" />
+              <PanelHeader menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
+              <motion.div className="lz-cover__copy" style={{ y: coverCopyY }}>
+                <p className="lz-eyebrow">LADIES’ BEAUTY SALON · AL BARSHA, DUBAI</p>
+                <h1>A little time.<br />All yours.<span className="lz-sr-only"> — Layali Al Zahra Beauty Lounge, ladies’ salon in Al Barsha, Dubai</span></h1>
+                <p className="lz-cover__intro">Hair, nails, skin and beauty care in the heart of Al Barsha.</p>
+                <a className="lz-cover__cta" href={bookingUrl} target="_blank" rel="noreferrer">Book your visit</a>
+              </motion.div>
+            </motion.section>
+
+            <motion.section className="lz-fit-panel" style={{ opacity: featureOpacity, y: featureY, visibility: featureVisible ? 'visible' : 'hidden' }} aria-hidden={!featureActive}>
+              <PanelHeader inverse menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
+              <div className="lz-fit-panel__body">
+                <div className="lz-fit-panel__copy">
+                  <p className="lz-eyebrow">MADE AROUND YOU</p>
+                  <h2>Good care.<br />Your way.</h2>
+                  <a className="lz-fit-panel__cta" href="#services">Explore our services</a>
+                </div>
+                <div className="lz-fit-panel__portraits" aria-label="Hair, skin and bridal services">
+                  <motion.figure style={{ y: portraitOneY }}><img src={haircutPhoto} alt="Haircut in progress" /><figcaption>Hair</figcaption></motion.figure>
+                  <motion.figure style={{ y: portraitTwoY }}><img src={finishPhoto} alt="Freshly styled blonde hair" /><figcaption>Style</figcaption></motion.figure>
+                  <motion.figure style={{ y: portraitThreeY }}><img src={bridalPhoto} alt="Bridal hair detail" /><figcaption>Bridal</figcaption></motion.figure>
+                </div>
+              </div>
+            </motion.section>
+          </motion.article>
+        </div>
+      </section>
+
+      <main className="lz-main">
+        <section className="lz-services" id="services">
+          <motion.div className="lz-services__heading" initial={reducedMotion || disableInitialAnimations ? false : { opacity: 0, y: 26 }} animate={servicesInView ? { opacity: 1, y: 0 } : reducedMotion || disableInitialAnimations ? { opacity: 1, y: 0 } : { opacity: 0, y: 26 }} transition={{ duration: 0.9, ease: [0.2, 0.75, 0.2, 1] }}>
+            <div><p className="lz-eyebrow">THE GOOD PART</p><h2>Choose what feels right.</h2></div>
+            <button onClick={() => setCatalog({mode:'services'})}>See all services</button>
+          </motion.div>
+          {visibleServiceCards.length > 0 && <motion.div className="lz-services__carousel" role="group" aria-roledescription="carousel" aria-label="Service categories" initial={reducedMotion || disableInitialAnimations ? false : { opacity: 0, y: 55 }} animate={servicesInView ? { opacity: 1, y: 0 } : reducedMotion || disableInitialAnimations ? { opacity: 1, y: 0 } : { opacity: 0, y: 34 }} transition={{ duration: 0.88, delay: 0.08, ease: [0.2, 0.75, 0.2, 1] }} onMouseEnter={() => setServicePaused(true)} onMouseLeave={() => setServicePaused(false)} onFocus={() => setServicePaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setServicePaused(false); }} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.preventDefault(); moveService(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); moveService(1); } }}>
+            <div className="lz-services__stage" ref={serviceStage}>
+              {visibleServiceCards.map(({ service, offset, index }) => {
+                const pose = servicePose(offset);
+                const floatDelay = Math.abs(offset) * 0.2 + (index % 3) * 0.12;
+                const entryOffset = serviceRevealPlayed && Math.abs(offset) === (compactServiceStage ? 2 : 3) && Math.sign(offset) === serviceDirection ? offset + serviceDirection : offset;
+                const initialPose = serviceRevealPlayed
+                  ? { ...pose, x: entryOffset * serviceStep, opacity: entryOffset === offset ? pose.opacity : 0 }
+                  : { ...pose, y: 72, scale: 0.78, opacity: 0, rotateY: -offset * 4, rotateZ: 0 };
+                return <motion.div className="lz-service-slot" data-offset={offset} key={service.id} initial={reducedMotion || disableInitialAnimations ? false : initialPose} animate={servicesInView ? pose : reducedMotion || disableInitialAnimations ? pose : { ...pose, y: pose.y + 18, opacity: 0 }} transition={{ x: { duration: reducedMotion ? 0.01 : 0.46, ease: [0.22, 1, 0.36, 1] }, y: { duration: reducedMotion ? 0.01 : 0.52, ease: [0.22, 1, 0.36, 1] }, scale: { duration: reducedMotion ? 0.01 : 0.52, ease: [0.22, 1, 0.36, 1] }, rotateY: { duration: reducedMotion ? 0.01 : 0.52, ease: [0.22, 1, 0.36, 1] }, rotateZ: { duration: reducedMotion ? 0.01 : 0.52, ease: [0.22, 1, 0.36, 1] }, opacity: { duration: reducedMotion ? 0.01 : 0.4, ease: [0.22, 1, 0.36, 1] } }}>
+                  <motion.button className="lz-service-card" type="button" tabIndex={Math.abs(offset) > (compactServiceStage ? 1 : 3) ? -1 : 0} onClick={() => { if (offset === 0) setCatalog({mode:'services',selected:serviceData.find(item=>String(item.id)===service.id)}); else { setServiceDirection(Math.sign(offset)); setServiceIndex((index) => (index + offset + services.length) % services.length); } }} aria-current={offset === 0 ? 'true' : undefined} aria-label={offset === 0 ? `Explore ${service.name} services` : `Bring ${service.name} to the centre`}
+                    animate={reducedMotion ? { y: 0, rotateZ: 0 } : { y: [0, -6, 0, 6, 0], rotateZ: [0, 0.4, 0, -0.4, 0] }}
+                    transition={reducedMotion ? { duration: 0.01 } : { y: { duration: 5.2, ease: 'easeInOut', repeat: Infinity, delay: floatDelay }, rotateZ: { duration: 6.2, ease: 'easeInOut', repeat: Infinity, delay: floatDelay } }}
+                    whileHover={reducedMotion ? undefined : { y: -10, scale: 1.035, transition: { duration: 0.24, ease: [0.2, 0.75, 0.2, 1] } }}
+                    whileFocus={reducedMotion ? undefined : { y: -7, scale: 1.02 }}
+                    whileTap={reducedMotion ? undefined : { scale: 0.985 }}>
+                    <img className="lz-service-card__photo" src={service.image} alt={service.alt} loading="lazy" />
+                    <span className="lz-service-card__shade" aria-hidden="true" />
+                    <span className="lz-service-card__caption">{service.detail && <small>{service.detail}</small>}<strong>{service.name}</strong></span>
+                  </motion.button>
+                </motion.div>;
               })}
+            </div>
+            {services.length > 1 && <div className="lz-services__controls" aria-label="Carousel controls">
+              <button className="lz-service-arrow lz-service-arrow--previous" type="button" onClick={() => moveService(-1)} aria-label="Previous service category"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 10H6m0 0 3.5-3.5M6 10l3.5 3.5" /></svg></button>
+              <button className="lz-service-arrow lz-service-arrow--next" type="button" onClick={() => moveService(1)} aria-label="Next service category"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 10h7m0 0-3.5-3.5M14 10l-3.5 3.5" /></svg></button>
+            </div>}
+          </motion.div>}
+        </section>
+
+        <section className="lz-packages" id="packages" aria-labelledby="lz-packages-title">
+          <div className="lz-packages__heading">
+            <h2 id="lz-packages-title">Good things, together.</h2><button className="lz-outline" onClick={()=>setCatalog({mode:"packages"})}>All packages</button>
+          </div>
+          <div className="lz-packages__stage" ref={packageStage} role="group" aria-roledescription="carousel" aria-label="Salon packages" onMouseEnter={() => setPackagePaused(true)} onMouseLeave={() => setPackagePaused(false)} onFocus={() => setPackagePaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setPackagePaused(false); }} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.preventDefault(); movePackage(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); movePackage(1); } }}>
+            <div className="lz-packages__circles">
+              <AnimatePresence custom={packageDirection} initial={false}>
+                {visiblePackageCards.map(({ offset, item }) => {
+                  const itemIndex = featuredPackages.findIndex((candidate) => candidate.id === item.id);
+                  const priorCenter = (packageIndex - packageDirection + featuredPackages.length) % featuredPackages.length;
+                  let priorOffset = (itemIndex - priorCenter + featuredPackages.length) % featuredPackages.length;
+                  if (priorOffset > Math.floor(featuredPackages.length / 2)) priorOffset -= featuredPackages.length;
+                  const distance = Math.abs(offset);
+                  const pose = packagePose(offset);
+                  const previousPose = packagePose(priorOffset);
+                  const initialPose = priorOffset > Math.max(...packageOffsets) || priorOffset < Math.min(...packageOffsets)
+                    ? { ...previousPose, opacity: 0 }
+                    : previousPose;
+                  return <motion.div className="lz-package-orbit" key={item.id} role="listitem" aria-label={item.title} initial={packageCarouselInteracted.current ? initialPose : false} animate={pose} exit={(direction: number) => ({ x: (offset - direction) * packageStep, opacity: 0, scale: .5, transition: { duration: reducedMotion ? .01 : .42, ease: [0.22, 1, 0.36, 1] } })} transition={reducedMotion ? { duration: .01 } : { type: 'spring', stiffness: 105, damping: 20, mass: .8 }} style={{ zIndex: 10 - distance }}>
+                    <motion.button className="lz-package-circle" type="button" layoutId={`layali-package-${item.id}`} onClick={() => offset === 0 ? setCatalog({mode:'packages',selected:item}) : movePackage(offset)} animate={reducedMotion ? { y: 0, rotateZ: 0 } : { y: [0, -5, 0, 4, 0], rotateZ: [0, .28, 0, -.28, 0] }} transition={reducedMotion ? { duration: .01 } : { y: { duration: 5.2, ease: 'easeInOut', repeat: Infinity, delay: itemIndex * .055 }, rotateZ: { duration: 6.3, ease: 'easeInOut', repeat: Infinity, delay: itemIndex * .055 } }} whileHover={reducedMotion ? undefined : { scale: pose.scale * 1.045, y: -8 }} whileTap={reducedMotion ? undefined : { scale: pose.scale * .98 }} aria-current={offset === 0 ? 'true' : undefined} aria-label={offset === 0 ? `View ${item.title}, ${item.price}` : `Show ${item.title} in the centre`} style={{ backgroundImage: `url("${item.image}")` }}>
+                      <small>{item.category}</small><strong>{item.title}</strong>
+                    </motion.button>
+                  </motion.div>;
+                })}
+              </AnimatePresence>
+            </div>
+          </div>
+          <div className="lz-packages__controls" aria-label="Package carousel controls">
+            <button className="lz-package-arrow" type="button" onClick={() => movePackage(-1)} aria-label="Previous package"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 10H6m0 0 3.5-3.5M6 10l3.5 3.5" /></svg></button>
+            <button className="lz-package-arrow" type="button" onClick={() => movePackage(1)} aria-label="Next package"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 10h7m0 0-3.5-3.5M14 10l-3.5 3.5" /></svg></button>
+          </div>
+        </section>
+
+        {featuredOffers.length > 0 && <section className="lz-offers" id="offers" aria-labelledby="lz-offers-title" onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.preventDefault(); moveOffer(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); moveOffer(1); } }}>
+          <motion.div className="lz-offers__figure" initial={reducedMotion || disableInitialAnimations ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .18 }} transition={{ duration: reducedMotion ? .01 : .75, ease: [.2,.75,.2,1] }}>
+            <img src={offerPortrait} alt="Layali Al Zahra beauty campaign portrait" loading="lazy" />
+          </motion.div>
+          <div className="lz-offers__content">
+            <motion.div className="lz-offers__heading" initial={reducedMotion || disableInitialAnimations ? false : { opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: .35 }} transition={{ duration: reducedMotion ? .01 : .72, ease: [.2,.75,.2,1] }}>
+              <div><p className="lz-eyebrow">A LITTLE EXTRA</p><h2 id="lz-offers-title">Good things,<br />for today.</h2></div>
+              <button className="lz-outline" onClick={()=>setCatalog({mode:"offers"})}>All offers</button>
+            </motion.div>
+            <AnimatePresence initial={false} mode="wait">
+              <motion.div key={offerIndex} className="lz-offers__grid" role="group" aria-roledescription="carousel" aria-label="Salon offers" initial={reducedMotion ? false : { opacity: 0, scale: .99 }} animate={{ opacity: 1, scale: 1 }} exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: .99 }} transition={{ duration: reducedMotion ? .01 : .28, ease: [.22,1,.36,1] }}>
+                {visibleOffers.map(({ item }) => <div className="lz-offer-slot" key={item.id}>
+                  <button type="button" className="lz-offer-card" onClick={()=>setCatalog({mode:"offers",selected:item})} style={{ '--offer-image': `url("${item.image}")` } as React.CSSProperties}>
+                    <span className="lz-offer-card__top"><span className="lz-offer-card__badge">{item.badge}</span><span className="lz-offer-card__validity">{item.validUntil}</span></span>
+                    <span className="lz-offer-card__copy"><strong>{item.title.replace(/^((Monday|Midday) Offer\s*[–-]\s*)/i, '')}</strong><span>{item.description}</span></span>
+                  </button>
+                </div>)}
+              </motion.div>
+            </AnimatePresence>
+            {featuredOffers.length > 1 && <div className="lz-offers__controls" aria-label="Offer carousel controls">
+              <button className="lz-offers__arrow" type="button" onClick={() => moveOffer(-1)} aria-label="Previous offers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 10H6m0 0 3.5-3.5M6 10l3.5 3.5" /></svg></button>
+              <button className="lz-offers__arrow" type="button" onClick={() => moveOffer(1)} aria-label="Next offers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 10h7m0 0-3.5-3.5M14 10l-3.5 3.5" /></svg></button>
+            </div>}
+          </div>
+        </section>}
+
+        <JournalSection />
+        {featuredReview && <section className="lz-review" aria-label="Guest reviews" onMouseEnter={() => setReviewPaused(true)} onMouseLeave={() => setReviewPaused(false)} onFocus={() => setReviewPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setReviewPaused(false); }}>
+          <div className="lz-review__scrim" aria-hidden="true" />
+          <div className="lz-review__content"><p className="lz-eyebrow">KIND WORDS FROM OUR GUESTS</p>
+            <AnimatePresence mode="wait">
+              <motion.div key={`${reviewIndex}-${featuredReview.title}`} className="lz-review__quote" initial={reducedMotion ? false : { opacity: 0, x: reviewDirection * 20 }} animate={{ opacity: 1, x: 0 }} exit={reducedMotion ? undefined : { opacity: 0, x: reviewDirection * -20 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
+                <span className="lz-review__rating" aria-label={`${featuredReview.rating ?? 5} out of 5 stars`}>{'★'.repeat(Math.max(0, Math.min(5, featuredReview.rating ?? 5)))}</span>
+                <blockquote>“{reviewExcerpt}”</blockquote>
+                <p className="lz-review__author">{featuredReview.title}</p>
+              </motion.div>
             </AnimatePresence>
           </div>
+          {visibleReviews.length > 1 && <><button className="lz-review__arrow lz-review__arrow--prev" onClick={() => moveReview(-1)} aria-label="Previous review">‹</button><button className="lz-review__arrow lz-review__arrow--next" onClick={() => moveReview(1)} aria-label="Next review">›</button></>}
+        </section>}
+        {visibleReviews.length>1&&<details className="lz-all-reviews"><summary>Read all guest reviews</summary>{visibleReviews.map((r,i)=><blockquote key={i}><p>{r.description}</p><cite>{r.title}</cite></blockquote>)}</details>}
+        <FaqSection />
+      </main>
 
-          <button onClick={handlePrev} className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-12 bg-white rounded-full p-2 md:p-3 shadow-lg hover:bg-rose-100 transition-colors z-10" aria-label="Previous">
-            <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 text-rose-500" />
-          </button>
-          <button onClick={handleNext} className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-12 bg-white rounded-full p-2 md:p-3 shadow-lg hover:bg-rose-100 transition-colors z-10" aria-label="Next">
-            <ChevronRight className="w-5 h-5 md:w-6 md:h-6 text-rose-500" />
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  export default function HomePage({ onNavigate, reviews, disableInitialAnimations = false }: HomePageProps) {
-    const [publicReviews, setPublicReviews] = useState<HomePageReview[] | undefined>(reviews);
-    useEffect(() => {
-      if (reviews !== undefined) {
-        setPublicReviews(reviews);
-        return;
-      }
-      let active = true;
-      fetch('/api/published-google-reviews')
-        .then((response) => response.json())
-        .then((data) => {
-          if (!active) return;
-          const items = Array.isArray(data.items) ? data.items : [];
-          setPublicReviews(items.map((item: any) => {
-            const title = typeof item.authorName === 'string' && item.authorName.trim() ? item.authorName.trim() : 'Client';
-            const initials = title.split(/\s+/).slice(0, 2).map((part: string) => part[0] || '').join('').toUpperCase();
-            return { title, initials, description: String(item.reviewText || ''), rating: Number.isInteger(item.rating) ? item.rating : null, isPublished: true };
-          }));
-        })
-        .catch(() => { if (active) setPublicReviews([]); });
-      return () => { active = false; };
-    }, [reviews]);
-    const eligibleReviews = publicReviews?.filter((review) => review.isPublished !== false);
-    const reviewItems = eligibleReviews || [];
-
-    return (
-      <div className="min-h-screen">
-        {/* Hero Section */}
-        <section className="relative h-[600px]">
-          <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzYWxvbiUyMGludGVyaW9yJTIwZWxlZ2FudHxlbnwxfHx8fDE3NjA1MjgwNDd8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral')" }}>
-            <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/70"></div>
-          </div>
-          <div className="relative z-10 h-full flex items-center justify-center text-center px-4">
-            <div>
-              <h1 className="sr-only">Luxury Ladies Beauty Salon in Al Barsha 1, Dubai | Layali Al Zahra</h1>
-              <h2 className="font-tangerine text-6xl md:text-8xl lg:text-9xl text-white mb-6 drop-shadow-lg">Where Beauty Meets Luxury</h2>
-              <p className="text-white text-lg md:text-xl mb-8 max-w-2xl mx-auto">Experience world-class beauty services in the heart of Dubai</p>
+      <footer className="lz-footer" id="contact">
+        <section className="lz-contact" aria-labelledby="lz-contact-title">
+          <div className="lz-contact__intro">
+            <img className="lz-footer__logo" src={brandLogoLight} alt="Layali Al Zahra Beauty Salon" />
+            <p className="lz-eyebrow">A MOMENT, JUST FOR YOU</p>
+            <h2 id="lz-contact-title">Contact us.</h2>
+            <p>Tell us what you have in mind. We’ll help you find the right treatment and a time that works.</p>
+            <div className="lz-contact__meta">
+              <div id="lounge"><span>VISIT THE LOUNGE</span><a href={mapUrl} target="_blank" rel="noreferrer">Shop 1, Al Telal 11<br />Near Westzone Supermarket, Al Barsha 1, Dubai</a></div>
+              <div><span>CALL OR WRITE</span><a href="tel:+971523706025">+971 52 370 6025</a><a href="tel:+97143475545">+971 4 347 5545</a><a href="tel:+97143571060">+971 4 357 1060</a><a href="mailto:info@layalialzahra.com">info@layalialzahra.com</a></div>
+              <div><span>OPENING HOURS</span><p>Daily, 10 am to 9 pm<br />Friday, 1 pm to 8:30 pm</p></div>
+              <div><span>DIRECT MESSAGE</span><a href="https://wa.me/971523706025" target="_blank" rel="noreferrer">WhatsApp</a></div>
             </div>
           </div>
+          <form className="lz-contact__form" onSubmit={async (event) => {
+            event.preventDefault();
+            if (contactSubmitting) return;
+            if (!["www.layalialzahra.com","layalialzahra.com"].includes(window.location.hostname)) {setContactStatus({message:"Preview only: enquiry validated. No email sent.",success:true});return;}
+            setContactSubmitting(true);
+            setContactStatus(null);
+            try {
+              const response = await fetch('/api/enquiry', {
+                method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                body: JSON.stringify({ subject: 'New enquiry from Layali Al Zahra website', from_name: contactForm.name, ...contactForm }),
+              });
+              const result = await response.json();
+              if (!response.ok || !result.success) throw new Error('Submission failed');
+              (window as any).layaliTrack?.('generate_lead');
+              setContactStatus({ message: 'Thank you. Your message has been sent.', success: true });
+              setContactForm({ name: '', email: '', message: '' });
+            } catch {
+              setContactStatus({ message: 'We could not send that just now. Please contact us by WhatsApp or phone.', success: false });
+            } finally { setContactSubmitting(false); }
+          }}>
+            <label htmlFor="lz-contact-name">Your name<input id="lz-contact-name" name="name" autoComplete="name" placeholder="Name" required value={contactForm.name} onChange={(event) => setContactForm({ ...contactForm, name: event.target.value })} /></label>
+            <label htmlFor="lz-contact-email">Email address<input id="lz-contact-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required value={contactForm.email} onChange={(event) => setContactForm({ ...contactForm, email: event.target.value })} /></label>
+            <label htmlFor="lz-contact-message">How can we help?<textarea id="lz-contact-message" name="message" rows={3} placeholder="Your message" required value={contactForm.message} onChange={(event) => setContactForm({ ...contactForm, message: event.target.value })} /></label>
+            {contactStatus && <p className={`lz-contact__status${contactStatus.success ? ' lz-contact__success' : ''}`} role="status">{contactStatus.message}</p>}
+            <p className="lz-contact-privacy">By sending, you agree to our <a href="/privacy-policy">Privacy Policy</a>.</p><button className="lz-contact__send" type="submit" disabled={contactSubmitting}>{contactSubmitting ? 'Sending…' : 'Send an enquiry'}</button>
+          </form>
         </section>
+        <div className="lz-footer__bottom"><span>© {new Date().getFullYear()} Layali Al Zahra Beauty Salon LLC</span><div className="lz-footer-links"><a href="/privacy-policy">Privacy</a><a href="/terms-and-conditions">Terms</a><button onClick={()=>window.dispatchEvent(new Event("layali-cookie-settings"))}>Cookie preferences</button><a href="https://www.instagram.com/alzahrabeauty.dubai/" target="_blank" rel="noreferrer">Instagram</a><a href="https://www.facebook.com/profile.php?id=61582104334753" target="_blank" rel="noreferrer">Facebook</a><a href="#top">Back to top</a></div></div>
+      </footer>
+      {catalog&&<CatalogDialog mode={catalog.mode} items={catalog.mode==="services"?serviceData:catalog.mode==="packages"?packages:offers} selected={catalog.selected} onClose={()=>setCatalog(null)}/> }
+    </div>
+  );
+}
 
-        {/* Services Section */}
-        <section className="py-20 bg-gradient-to-br from-rose-50 via-pink-50 to-rose-100">
-          <div className="container mx-auto px-4">
-            <AutoCarousel items={servicesData} title="Our Services" disableInitialAnimation={disableInitialAnimations} />
-            <div className="text-center mt-10">
-              <Button asChild className="bg-rose-500 hover:bg-rose-600 text-white px-8 py-3"><a href="/services">View All Services</a></Button>
-            </div>
-          </div>
-        </section>
-
-        {/* Packages Section */}
-        <section className="py-20 bg-gradient-to-br from-pink-100 via-rose-50 to-pink-100">
-          <div className="container mx-auto px-4">
-            <AutoCarousel items={packagesData} title="Combos & Packages" disableInitialAnimation={disableInitialAnimations} />
-            <div className="text-center mt-10">
-              <Button asChild className="bg-rose-500 hover:bg-rose-600 text-white px-8 py-3"><a href="/packages">View All Packages</a></Button>
-            </div>
-          </div>
-        </section>
-
-        {/* Offers Section */}
-        <section className="py-20 bg-gradient-to-br from-rose-50 via-pink-50 to-rose-100">
-          <div className="container mx-auto px-4">
-            <AutoCarousel items={offersData} title="Special Offers" disableInitialAnimation={disableInitialAnimations} />
-            <div className="text-center mt-10">
-              <Button asChild className="bg-rose-500 hover:bg-rose-600 text-white px-8 py-3"><a href="/offers">View All Offers</a></Button>
-            </div>
-          </div>
-        </section>
-
-        {/* Tips Section */}
-        <section className="py-20 bg-gradient-to-br from-pink-100 via-rose-50 to-pink-100">
-          <div className="container mx-auto px-4">
-            <AutoCarousel items={tipsData} title="Beauty Tips" disableInitialAnimation={disableInitialAnimations} />
-          </div>
-        </section>
-
-        {/* Reviews Section */}
-        {reviewItems.length > 0 && (
-          <section className="py-20 bg-gradient-to-br from-rose-50 via-pink-50 to-rose-100">
-            <div className="container mx-auto px-4">
-              <AutoCarousel items={reviewItems} title="What Our Clients Say" isReview={true} disableInitialAnimation={disableInitialAnimations} />
-            </div>
-          </section>
-        )}
-      </div>
-    );
-  }
-  

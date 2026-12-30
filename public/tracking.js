@@ -1,5 +1,6 @@
 /* Consent-controlled analytics; no personal form data is sent. */
 (function () {
+  if (!['www.layalialzahra.com','layalialzahra.com'].includes(new URL(location.href).hostname)) return;
   var KEY = 'layali-cookie-preferences-v2';
   var active = false;
   function preference() { try { return localStorage.getItem(KEY); } catch (_) { return null; } }

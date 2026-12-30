@@ -5,6 +5,7 @@ import { requireAdmin, sameOrigin } from "./_lib/auth.js";
 import { getDb } from "./_lib/mongodb.js";
 import { migrateManagedContent, buildManagedContentRecords } from "../scripts/migrate-managed-content.js";
 import { createLegacyImportHandler } from "./_lib/import-legacy-content.js";
+import { createEnquiryHandler } from "./_lib/enquiry.js";
 import { createHomepageRenderHandler } from "./_lib/homepage-renderer.js";
 import {
   createManualReviewsAdminHandler,
@@ -39,6 +40,7 @@ export function createApiRouterHandler(options = {}) {
   const createHomepage = options.createHomepageRenderHandler || createHomepageRenderHandler;
   const routes = new Map([
     ["seo-page", createSeoPageHandler()],
+    ["enquiry", createEnquiryHandler()],
     ["sitemap", createSeoSitemapHandler()],
     ["services", createManaged("service")],
     ["offers", createManaged("offer")],

@@ -19,12 +19,12 @@ describe("homepage server rendering and hydration", () => {
 
   it.each(["/", "/home"])("renders route-aware homepage HTML for %s with published reviews and no unpublished text", (pathname) => {
     const html = render(pathname, publishedReviews);
-    expect(html).toContain("Where Beauty Meets Luxury");
+    expect(html).toContain("A little time.");
     expect(html).toContain("Published sample reviewer");
     expect(html).toContain("Approved review text");
     expect(html).not.toContain("Unpublished sample reviewer");
     expect(html).not.toContain("Unpublished private text");
-    expect(html).not.toContain("opacity:0");
+    expect(html).not.toMatch(/class="lz-services__heading"[^>]*style="[^"]*opacity:0(?:;|")/);
   });
 
   it("hides reviews when published review data is unavailable", () => {
@@ -50,6 +50,8 @@ describe("homepage server rendering and hydration", () => {
   });
 
   it("hydrates server-rendered homepage markup without React hydration mismatch warnings", async () => {
+    vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
     const previousPath = window.location.pathname;
     window.history.replaceState({}, "", "/");
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});

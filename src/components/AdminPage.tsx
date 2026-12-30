@@ -7,7 +7,7 @@ import PackagesManager from './admin/PackagesManager';
 import FaqManager from './admin/FaqManager';
 import GoogleReviewsManager from './admin/GoogleReviewsManager';
 import './admin/managed-content.css';
-import logo from '../assets/logo.png';
+import logo from '../assets/logo-transparent.png';
 import './admin.css';
 const AUTH_URL='/api/admin/auth',SETUP_URL='/api/admin/setup',PASSWORD_URL='/api/admin/password';
 type View='dashboard'|'content'|'services'|'offers'|'packages'|'faqs'|'reviews'|'settings';const nav=[{label:'Dashboard',icon:LayoutDashboard,view:'dashboard' as View},{label:'Content Library',icon:FileText,view:'content' as View},{label:'Services',icon:Scissors,view:'services' as View},{label:'Offers',icon:Tag,view:'offers' as View},{label:'Packages',icon:Package,view:'packages' as View},{label:'FAQs',icon:CircleHelp,view:'faqs' as View},{label:'Google Reviews',icon:Star,view:'reviews' as View},{label:'Settings',icon:Settings,view:'settings' as View}];

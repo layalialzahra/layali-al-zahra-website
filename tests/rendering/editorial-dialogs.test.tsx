@@ -1,0 +1,38 @@
+// @vitest-environment jsdom
+import React from 'react';
+import {render,screen,fireEvent,waitFor,within} from '@testing-library/react';
+import {describe,it,expect,vi} from 'vitest';
+import {CatalogDialog,JournalSection} from '../../src/components/EditorialSections';
+import {legacyServicesData} from '../../src/data/legacy-services';
+import {legacyPackagesData} from '../../src/data/legacy-packages';
+import {legacyOffersData} from '../../src/data/legacy-offers';
+describe('single-page salon experience',()=>{
+ it('opens every legacy service in a searchable catalog, preserves price list and closes with Escape',()=>{
+  const close=vi.fn();render(<CatalogDialog mode="services" items={legacyServicesData} onClose={close}/>);
+  const dialog=screen.getByRole('dialog');expect(within(dialog).getByText('View price list')).toHaveAttribute('href',expect.stringContaining('drive.google.com'));
+  expect(within(dialog).getAllByRole('button').filter(b=>b.classList.contains('lz-catalog-card'))).toHaveLength(legacyServicesData.length);
+  fireEvent.change(within(dialog).getByRole('searchbox'),{target:{value:legacyServicesData[0].title}});
+  fireEvent.click(within(dialog).getByRole('button',{name:new RegExp(legacyServicesData[0].title,'i')}));
+  expect(within(dialog).getByText(legacyServicesData[0].subservices[0].name)).toBeInTheDocument();
+  expect(within(dialog).getByText(legacyServicesData[0].subservices[0].price)).toBeInTheDocument();
+  fireEvent.keyDown(dialog,{key:'Escape'});expect(close).toHaveBeenCalled();
+ });
+ it.each([['packages',legacyPackagesData],['offers',legacyOffersData]] as const)('displays all %s and opens selected details with booking', (mode,items)=>{
+  render(<CatalogDialog mode={mode} items={items as any[]} onClose={()=>{}}/>);
+  expect(screen.getAllByRole('button').filter(b=>b.classList.contains('lz-catalog-card'))).toHaveLength(items.length);
+  fireEvent.click(screen.getAllByRole('button').find(b=>b.classList.contains('lz-catalog-card'))!);
+  expect(screen.getByText(items[0].description)).toBeInTheDocument();
+  expect(screen.getByRole('link',{name:/book this/i})).toHaveAttribute('href',expect.stringContaining('store.zylu.co'));
+ });
+ it('reads only public journal endpoints, opens article in dialog and retains shareable URL',async()=>{
+  const article={_id:'sample',title:'Published article',slug:'sample',excerpt:'Test excerpt',body:'<p>Verified article body</p>'};
+  const fetchMock=vi.fn(async(url:string)=>({ok:true,json:async()=>url.includes('slug=')?{success:true,item:article}:{success:true,items:[article],pages:2}}));
+  vi.stubGlobal('fetch',fetchMock);
+  render(<JournalSection/>);
+  await waitFor(()=>expect(screen.getByRole('link',{name:/Published article/})).toHaveAttribute('href','/blog/sample'));
+  fireEvent.click(screen.getByRole('link',{name:/Published article/}));
+  const dialog=await screen.findByRole('dialog');await waitFor(()=>expect(within(dialog).getByText('Verified article body')).toBeInTheDocument());
+  expect(within(dialog).getByRole('link',{name:/shareable article/})).toHaveAttribute('href','/blog/sample');
+  expect(fetchMock.mock.calls.every(([url])=>url.startsWith('/api/content?'))).toBe(true);
+ });
+});

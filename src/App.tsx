@@ -2,10 +2,8 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import HomePage, { type HomePageReview } from './components/HomePage';
-import HomeContentShowcase from './components/HomeContentShowcase';
-import ServicesPage from './components/ServicesPage';
-import PackagesPage from './components/PackagesPage';
-import OffersPage from './components/OffersPage';
+import './components/editorial-sections.css';
+import { EditorialCatalogPage } from './components/EditorialSections';
 import TipsPage from './components/TipsPage';
 import ContentListingPage from './components/ContentListingPage';
 import ContentDetailPage, { type Item as ContentItem } from './components/ContentDetailPage';
@@ -48,7 +46,10 @@ export default function App({ initialPathname, initialReviews, initialContent, i
       setCurrentPage(page);
       const staticTitle = pageTitles[page] || pageTitles[page.split(':')[0]];
       if (staticTitle && !page.includes(':')) document.title = staticTitle;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (page === 'home' && window.location.hash) {
+        const id = window.location.hash.slice(1);
+        requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'}));
+      } else if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
     };
 
     window.addEventListener('hashchange', handleLocationChange);
@@ -73,7 +74,7 @@ export default function App({ initialPathname, initialReviews, initialContent, i
     return () => style.remove();
   }, [currentPage]);
   const handleNavigate = (page: string) => { const paths: Record<string, string> = { home: '/', services: '/services', packages: '/packages', offers: '/offers', tips: '/beauty-tips', blog: '/blog', news: '/news', contact: '/contact', terms: '/terms-and-conditions', privacy: '/privacy-policy' }; if (paths[page]) window.location.assign(paths[page]); };
-  const renderPage = () => { if (currentPage.startsWith('tip:')) return <ContentDetailPage type="tip" slug={currentPage.slice(4)} initialItem={initialContent} />; if (currentPage.startsWith('blog:')) return <ContentDetailPage type="blog" slug={currentPage.slice(5)} initialItem={initialContent} />; if (currentPage.startsWith('news:')) return <ContentDetailPage type="news" slug={currentPage.slice(5)} initialItem={initialContent} />; switch (currentPage) { case 'home': return <><HomePage onNavigate={handleNavigate} reviews={initialReviews} disableInitialAnimations={initialSSR} /><HomeContentShowcase onNavigate={handleNavigate} /></>; case 'services': return <ServicesPage />; case 'packages': return <PackagesPage />; case 'offers': return <OffersPage />; case 'tips': return <TipsPage initialList={initialList} />; case 'blog': return <ContentListingPage type="blog" initialList={initialList} />; case 'news': return <ContentListingPage type="news" initialList={initialList} />; case 'contact': return <ContactPage onNavigate={handleNavigate} />; case 'terms': return <TermsPage />; case 'privacy': return <PrivacyPage />; case 'admin': return <Suspense fallback={null}><AdminPage /></Suspense>; default: return <NotFoundPage onNavigate={handleNavigate} />; } };
-  const showHeaderFooter = currentPage !== 'admin' && currentPage !== '404' && !currentPage.startsWith('error');
-  return <div className="min-h-screen">{showHeaderFooter && <Header currentPage={currentPage} onNavigate={handleNavigate} />}<main>{renderPage()}</main>{showHeaderFooter && <Footer />}{currentPage !== 'admin' && <CookieConsent />}</div>;
+  const renderPage = () => { if (currentPage.startsWith('tip:')) return <ContentDetailPage type="tip" slug={currentPage.slice(4)} initialItem={initialContent} />; if (currentPage.startsWith('blog:')) return <ContentDetailPage type="blog" slug={currentPage.slice(5)} initialItem={initialContent} />; if (currentPage.startsWith('news:')) return <ContentDetailPage type="news" slug={currentPage.slice(5)} initialItem={initialContent} />; switch (currentPage) { case 'home': return <HomePage onNavigate={handleNavigate} reviews={initialReviews} disableInitialAnimations={initialSSR} />; case 'services': return <EditorialCatalogPage mode="services" />; case 'packages': return <EditorialCatalogPage mode="packages" />; case 'offers': return <EditorialCatalogPage mode="offers" />; case 'tips': return <TipsPage initialList={initialList} />; case 'blog': return <ContentListingPage type="blog" initialList={initialList} />; case 'news': return <ContentListingPage type="news" initialList={initialList} />; case 'contact': return <ContactPage onNavigate={handleNavigate} />; case 'terms': return <TermsPage />; case 'privacy': return <PrivacyPage />; case 'admin': return <Suspense fallback={null}><AdminPage /></Suspense>; default: return <NotFoundPage onNavigate={handleNavigate} />; } };
+  const showHeaderFooter = currentPage !== 'home' && currentPage !== 'admin' && currentPage !== '404' && !currentPage.startsWith('error');
+  return <div className={currentPage==="home"?"min-h-screen layali-home-active":currentPage==="admin"?"min-h-screen":"min-h-screen lz-secondary"}>{showHeaderFooter && <Header currentPage={currentPage} onNavigate={handleNavigate} />}{currentPage==="home"?renderPage():<main>{renderPage()}</main>}{showHeaderFooter && <Footer />}{currentPage !== 'admin' && <CookieConsent />}</div>;
 }

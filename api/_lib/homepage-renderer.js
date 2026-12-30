@@ -95,8 +95,8 @@ export function createHomepageRenderHandler(options = {}) {
         ? ` data-initial-reviews="${escapeAttribute(JSON.stringify(reviews))}"`
         : "";
       const root = `<div id="root" data-ssr="true"${initialReviewsAttribute}>${markup}</div>`;
-      const hero = 'https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzYWxvbiUyMGludGVyaW9yJTIwZWxlZ2FudHxlbnwxfHx8fDE3NjA1MjgwNDd8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral';
-      const html = template.replace(ROOT_MARKER, () => root).replace("</head>", () => '<link rel="preload" as="image" fetchpriority="high" href="'+escapeAttribute(hero)+'" />\n</head>');
+      const hero = markup.match(/class="lz-cover__photo"[^>]*src="([^"]+)"/)?.[1];
+      const html = template.replace(ROOT_MARKER, () => root).replace("</head>", () => hero ? '<link rel="preload" as="image" fetchpriority="high" href="'+escapeAttribute(hero)+'" />\n</head>' : '</head>');
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.setHeader("Cache-Control", "no-store");
       return res.status(200).send(req.method === "HEAD" ? "" : html);
