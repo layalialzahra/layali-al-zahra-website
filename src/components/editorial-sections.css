@@ -105,3 +105,17 @@
 .lz-secondary .content-card-cta,.lz-secondary .content-load-more,.lz-secondary .content-retry{background:#34241d!important;color:#fff6ef!important;border-color:#34241d!important}
 .lz-secondary .content-card-category,.lz-secondary .content-detail-category,.lz-secondary .content-tag{background:#e8dbce!important;color:#443027!important}
 .lz-secondary .content-tip-item,.lz-dialog .content-tip-item{background:#f0e6db!important;border-color:#b48b6d!important;color:#34241d!important}
+
+/* Keep the quick-navigation links within the mobile viewport without a second scrollbar. */
+@media (max-width:700px) {
+  .lz-floating-nav { max-width:calc(100% - 16px); gap:5px; justify-content:center; flex-wrap:wrap; overflow:visible; padding:5px 8px; }
+  .lz-floating-nav a { flex:none; }
+  .lz-dialog { max-width:calc(100% - 16px); }
+}
+@media (max-width:360px) {
+  .lz-floating-nav { font-size:10px; gap:4px; padding:4px 6px; }
+  .lz-floating-nav .lz-floating-book { padding:0 7px; }
+  .layali-home-page [id] { scroll-margin-top:110px; }
+  .lz-dialog-header,.lz-dialog-body { padding:12px; }
+  .lz-catalog-controls { flex-wrap:wrap; }
+}
