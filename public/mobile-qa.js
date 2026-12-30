@@ -1,0 +1,1 @@
+document.querySelectorAll('[data-width]').forEach(btn=>btn.addEventListener('click',()=>{const width=Number(btn.dataset.width);document.getElementById('site').style.width=width+'px';document.getElementById('size').textContent=width+' px';}));
