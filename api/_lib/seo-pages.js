@@ -77,6 +77,20 @@ export function createSeoSitemapHandler({getUrls=findUrls,clock=()=>new Date()}=
     catch {res.setHeader('Cache-Control','no-store');return res.status(503).send('Sitemap temporarily unavailable');}
   };
 }
+// Vercel can preserve the original public pathname when rewriting to a
+// catch-all function. Resolve that pathname before the normal API routing,
+// without allowing a public query string to override direct API endpoints.
+export function resolveSeoRewrite(req) {
+  let url;
+  try { url=new URL(req.url || '/', 'https://www.layalialzahra.com'); }
+  catch { return null; }
+  const path=url.pathname.replace(/\/+$/, '')||'/';
+  if(path==='/sitemap.xml')return {handler:'sitemap'};
+  if(path==='/admin'||(path!=='/'&&Object.hasOwn(PAGES,path)&&path!=='/privacy-policy')||/^\/(blog|news|beauty-tips)\/[^/]+$/.test(path)) {
+    return {handler:'seo-page',route:path.slice(1),page:url.searchParams.get('page')||req.query?.page};
+  }
+  return null;
+}
 export function createSeoPageHandler({readTemplate=()=>readFile(resolve(process.cwd(),'dist/index.html'),'utf8'),getItem=findPublic,getListing=findListing,clock=()=>new Date()}={}) {
   return async (req,res)=>{
     if (!['GET','HEAD'].includes(req.method)) {res.setHeader('Allow','GET, HEAD');return res.status(405).send('Method not allowed');}

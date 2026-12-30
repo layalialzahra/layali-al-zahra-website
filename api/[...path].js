@@ -1,4 +1,4 @@
-import { createSeoPageHandler, createSeoSitemapHandler } from "./_lib/seo-pages.js";
+import { createSeoPageHandler, createSeoSitemapHandler, resolveSeoRewrite } from "./_lib/seo-pages.js";
 import { createManagedContentHandler } from "./_lib/managed-content-routes.js";
 import { createServiceCategoriesHandler } from "./_lib/service-categories-routes.js";
 import { requireAdmin, sameOrigin } from "./_lib/auth.js";
@@ -89,6 +89,11 @@ export function createApiRouterHandler(options = {}) {
   ]);
 
   return async function apiRouter(req, res) {
+    const rewrite = resolveSeoRewrite(req);
+    if (rewrite) {
+      if (rewrite.handler === "seo-page") req.query = { ...req.query, route: rewrite.route, page: rewrite.page };
+      return routes.get(rewrite.handler)(req, res);
+    }
     const route = routeSegments(req).join("/");
     const handler = routes.get(route);
     if (!handler) return fail(res, 404, "API route not found");

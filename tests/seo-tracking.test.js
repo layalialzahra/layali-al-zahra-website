@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-import {metadata,applyMeta,sitemap,createSeoSitemapHandler,createSeoPageHandler} from '../api/_lib/seo-pages.js';
+import {metadata,applyMeta,sitemap,createSeoSitemapHandler,createSeoPageHandler,resolveSeoRewrite} from '../api/_lib/seo-pages.js';
 const template=await readFile(new URL('../index.html',import.meta.url),'utf8');
 const count=(s,regex)=>(s.match(regex)||[]).length;
 const sample={_id:'demo',type:'blog',title:'Title & example',slug:'demo',metaDescription:'Description & detail',excerpt:'Published content',body:'<p>Article body.</p>',author:'Layali Al Zahra Team',publishDate:'2026-12-01T00:00:00Z'};
@@ -60,4 +60,13 @@ test('unchanged contact form success dialog records a lead once, not before succ
  mutate(); assert.equal(window.dataLayer.filter(e=>e[1]==='generate_lead').length,0);
  dialogs=[{querySelectorAll:()=>[{textContent:'Choose a Number to Call'}]}];mutate();assert.equal(window.dataLayer.filter(e=>e[1]==='generate_lead').length,0);
  dialogs=[{querySelectorAll:()=>[{textContent:'Message Sent!'}]}];mutate();mutate();assert.equal(window.dataLayer.filter(e=>e[1]==='generate_lead').length,1);
+});
+
+test('public rewrites retain original pathname without intercepting direct API calls',()=>{
+  for(const path of ['/services','/packages','/offers','/contact','/admin','/terms-and-conditions','/blog','/news','/beauty-tips','/blog/test-slug']) {
+    assert.equal(resolveSeoRewrite({url:path,query:{route:'wrong'}})?.route,path.slice(1));
+  }
+  assert.equal(resolveSeoRewrite({url:'/blog?page=2'}).page,'2');
+  assert.equal(resolveSeoRewrite({url:'/sitemap.xml'}).handler,'sitemap');
+  for(const path of ['/api/services','/api/admin/services','/api/seo-page?route=services','/api/render-home','/','/privacy-policy','/home'])assert.equal(resolveSeoRewrite({url:path,query:{route:'services'}}),null);
 });
