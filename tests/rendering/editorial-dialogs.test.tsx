@@ -2,11 +2,23 @@
 import React from 'react';
 import {render,screen,fireEvent,waitFor,within} from '@testing-library/react';
 import {describe,it,expect,vi} from 'vitest';
-import {CatalogDialog,JournalSection} from '../../src/components/EditorialSections';
+import {CatalogDialog,JournalSection,categoryFor,EditorialDialog} from '../../src/components/EditorialSections';
 import {legacyServicesData} from '../../src/data/legacy-services';
 import {legacyPackagesData} from '../../src/data/legacy-packages';
 import {legacyOffersData} from '../../src/data/legacy-offers';
 describe('single-page salon experience',()=>{
+ it('keeps brow and lash threading together in the service filter',()=>{
+  expect(categoryFor('Eyelash, Brow & Threading')).toBe('Lashes & brows');
+  expect(categoryFor('Hair Removal')).toBe('Skin & body');
+ });
+ it('returns keyboard focus to the exact dialog trigger even if opening did not focus it',async()=>{
+  function Harness(){const [trigger,setTrigger]=React.useState<HTMLElement|null>(null);return <><button onClick={e=>setTrigger(e.currentTarget)}>Launch menu</button>{trigger&&<EditorialDialog title="Menu" returnFocus={trigger} onClose={()=>setTrigger(null)}>Content</EditorialDialog>}</>}
+  render(<Harness/>);
+  const launch=screen.getByRole('button',{name:'Launch menu'});fireEvent.click(launch);
+  fireEvent.keyDown(screen.getByRole('dialog'),{key:'Escape'});
+  await waitFor(()=>expect(launch).toHaveFocus());
+ });
+
  it('opens every legacy service in a searchable catalog, preserves price list and closes with Escape',()=>{
   const close=vi.fn();render(<CatalogDialog mode="services" items={legacyServicesData} onClose={close}/>);
   const dialog=screen.getByRole('dialog');expect(within(dialog).getByText('View price list')).toHaveAttribute('href',expect.stringContaining('drive.google.com'));
