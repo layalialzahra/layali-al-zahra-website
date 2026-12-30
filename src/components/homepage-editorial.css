@@ -396,3 +396,16 @@ html { scroll-behavior: smooth; }
   .lz-service-card,.lz-service-card__photo,.lz-service-arrow { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 
+
+/* Phone widths: keep the full-bleed animation inside the available layout width.
+   clip does not create a scroll container, preserving the sticky opening scene. */
+@media (max-width: 700px) {
+  .layali-home-page { overflow-x: clip; overflow-y: visible; }
+  .lz-scene-card { width: 100%; max-width: 100%; }
+  .lz-services__stage { width: 100%; margin-left: 0; }
+  .lz-contact__meta > div { min-width: 0; overflow-wrap: anywhere; }
+  body:has(.layali-home-active):has([role="dialog"][aria-label="Cookie consent"]) #wa-float { visibility: hidden; }
+}
+@media (max-width: 360px) {
+  .lz-contact__meta { grid-template-columns: 1fr; gap: 14px; }
+}
