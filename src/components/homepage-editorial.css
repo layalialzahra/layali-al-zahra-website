@@ -409,3 +409,9 @@ html { scroll-behavior: smooth; }
 @media (max-width: 360px) {
   .lz-contact__meta { grid-template-columns: 1fr; gap: 14px; }
 }
+
+/* The wide animated carousel also extends past tablet viewports. */
+@media (min-width:701px) and (max-width:1000px) {
+  .layali-home-page { overflow-x:clip; overflow-y:visible; }
+  .lz-cover__copy .lz-eyebrow { max-width:240px; }
+}
