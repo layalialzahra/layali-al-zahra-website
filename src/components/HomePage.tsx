@@ -5,7 +5,6 @@ import haircutPhoto from '../assets/salon-haircut.jpg';
 import washPhoto from '../assets/salon-wash.jpg';
 import bridalPhoto from '../assets/salon-bridal.jpg';
 import finishPhoto from '../assets/salon-finish.jpg';
-import offerPortrait from '../assets/offer-editorial.jpg';
 import brandLogo from '../assets/logo-transparent.png';
 import brandLogoLight from '../assets/logo-transparent-light.png';
 import { legacyServicesData } from '../data/legacy-services.js';
@@ -13,7 +12,8 @@ import { legacyPackagesData } from '../data/legacy-packages.js';
 import { legacyOffersData } from '../data/legacy-offers.js';
 import { loadPublicOffers, loadPublicPackages, loadPublicServices } from '../data/managed-content-public';
 import './homepage-editorial.css';
-import { CatalogDialog, JournalSection, FaqSection } from './EditorialSections';
+import { displayCopy, packageCopy } from '../data/display-copy';
+import { CatalogDialog, JournalSection, FaqSection, EditorialDialog } from './EditorialSections';
 import './editorial-sections.css';
 
 export interface HomePageReview {
@@ -228,11 +228,13 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
   const [packageDirection, setPackageDirection] = useState(1);
   const packageStageWidth = useViewportWidth(packageStage);
   const [packagePaused, setPackagePaused] = useState(false);
-  const [offerIndex, setOfferIndex] = useState(0);
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
   const [contactSubmitting, setContactSubmitting] = useState(false);
   const [contactStatus, setContactStatus] = useState<{ message: string; success: boolean } | null>(null);
   const [publicReviews, setPublicReviews] = useState<HomePageReview[] | undefined>(reviews);
+  const [reviewsOpen,setReviewsOpen] = useState(false);
+  const reviewsTrigger=useRef<HTMLElement|null>(null);
+  const offerTrack=useRef<HTMLDivElement>(null);
   const [reviewIndex, setReviewIndex] = useState(0);
   const [reviewPaused, setReviewPaused] = useState(false);
   const [reviewDirection, setReviewDirection] = useState(1);
@@ -301,14 +303,11 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
 
   const featuredPackages = useMemo(() => packageCarouselItems(packages), [packages]);
   const featuredOffers = useMemo(() => offerCarouselItems(offers), [offers]);
-  const visibleOffers = Array.from({ length: Math.min(4, featuredOffers.length) }, (_, offset) => ({
-    item: featuredOffers[wrapIndex(offerIndex + offset, featuredOffers.length)],
-    offset,
-  })).filter(({ item }) => item);
-
   const moveOffer = (direction: number) => {
-    if (featuredOffers.length < 2) return;
-    setOfferIndex((index) => wrapIndex(index + direction, featuredOffers.length));
+    const track=offerTrack.current;
+    if(!track)return;
+    const card=track.querySelector('.lz-offer-card');
+    if(card)track.scrollBy({left:direction*(card.getBoundingClientRect().width+16),behavior:reducedMotion?'instant':'smooth'});
   };
 
   const compactPackageCarousel = packageStageWidth > 0 && packageStageWidth <= 700;
@@ -323,7 +322,6 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
   })).filter(({ item }) => item);
 
   useEffect(() => { setPackageIndex(0); }, [featuredPackages.length]);
-  useEffect(() => { setOfferIndex(0); }, [featuredOffers.length]);
 
   useEffect(() => {
     if (!autoPlay || !pageVisible || !packagesInView || featuredPackages.length < 2 || packagePaused || reducedMotion || catalog) return;
@@ -362,10 +360,10 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
     setReviewIndex(0);
   }, [visibleReviews.length]);
   useEffect(() => {
-    if (!autoPlay || !pageVisible || !reviewsInView || visibleReviews.length < 2 || reviewPaused || reducedMotion || catalog) return;
+    if (reviewsOpen || !autoPlay || !pageVisible || !reviewsInView || visibleReviews.length < 2 || reviewPaused || reducedMotion || catalog) return;
     const timer = window.setInterval(() => setReviewIndex((index) => (index + 1) % visibleReviews.length), 7000);
     return () => window.clearInterval(timer);
-  }, [autoPlay, pageVisible, reviewsInView, visibleReviews.length, reviewPaused, reducedMotion, catalog]);
+  }, [reviewsOpen, autoPlay, pageVisible, reviewsInView, visibleReviews.length, reviewPaused, reducedMotion, catalog]);
   useEffect(() => {
     if (!autoPlay || !pageVisible || !servicesInView || services.length < 2 || servicePaused || reducedMotion || catalog) return;
     const timer = window.setInterval(() => {
@@ -394,7 +392,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
   moveServiceRef.current = moveService;
   const serviceSwipe = useSwipe(moveService);
   const packageSwipe = useSwipe(movePackage);
-  const offerSwipe = useSwipe(moveOffer);
+  const activePackage = featuredPackages[wrapIndex(packageIndex,featuredPackages.length)];
   const featuredReview = visibleReviews[wrapIndex(reviewIndex, visibleReviews.length)];
   const reviewExcerpt = selectReviewExcerpt(featuredReview?.description || '');
   const backgroundStyle = { '--lz-backdrop': `url(${heroPhoto})`, '--lz-page-backdrop': `url(${washPhoto})` } as React.CSSProperties;
@@ -418,7 +416,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
       scale: distance === 0 ? 1 : compactPackageCarousel ? .72 : distance === 1 ? .84 : .68,
       rotateZ: compactPackageCarousel ? -offset * 2.3 : -offset * 2.8,
       rotateY: -offset * 7,
-      opacity: distance === 0 ? 1 : compactPackageCarousel ? .56 : distance === 1 ? .88 : .58,
+      opacity: distance === 0 ? 1 : compactPackageCarousel ? .76 : distance === 1 ? .94 : .78,
     };
   };
 
@@ -435,7 +433,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
               <div className="lz-cover__shade" aria-hidden="true" />
               <PanelHeader menuOpen={menuOpen} setMenuOpen={setMenuOpen} reducedMotion={reducedMotion} />
               <div className="lz-cover__copy"><motion.div style={{ y: coverCopyY }}>
-                <h1>Beauty salon in <br />Al Barsha<span className="lz-sr-only">, Dubai — Layali Al Zahra Beauty Lounge</span></h1>
+                <h1>Beauty salon in <br />Al Barsha<span className="lz-sr-only">, Dubai | Layali Al Zahra Beauty Lounge</span></h1>
                 <p className="lz-cover__intro">Hair, nails, skin care, makeup and bridal services for women.</p>
                 <div className="lz-hero-actions"><a className="lz-cover__cta" href={bookingUrl} target="_blank" rel="noreferrer">Book an appointment</a><a className="lz-hero-explore" href="#services">Explore services</a></div>
               </motion.div></div>
@@ -514,13 +512,14 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
                     : previousPose;
                   return <motion.div className="lz-package-orbit" key={item.id} role="listitem" aria-label={item.title} initial={reducedMotion || packageIndex === 0 && !packageMoving ? false : initialPose} animate={pose} variants={{ leave: (direction: number) => ({ x: (offset - direction) * packageStep, opacity: 0, scale: .5, transition: { duration: reducedMotion ? .01 : .35 } }) }} exit="leave" transition={reducedMotion ? { duration: .01 } : { duration: .48, ease: [0.22,1,0.36,1] }} style={{ zIndex: 10 - distance }}>
                     <motion.button className="lz-package-circle" type="button" onClick={e => { if (packageMoving && e.detail > 0) return; offset === 0 ? setCatalog({mode:'packages',selected:item,trigger:e.currentTarget}) : movePackage(offset); }} transition={{ duration: reducedMotion ? 0 : .22 }} whileHover={reducedMotion ? undefined : { scale: 1.06, y: -10 }} whileTap={reducedMotion ? undefined : { scale: .98 }} aria-current={offset === 0 ? 'true' : undefined} aria-label={offset === 0 ? `View ${item.title}, ${item.price}` : `Show ${item.title} in the centre`} style={{ backgroundImage: `url("${item.image}")` }}>
-                      <small>{item.category}</small><strong>{item.title}</strong>{offset === 0 && item.price && <span className="lz-package-price">{item.price}</span>}
+                      <strong>{displayCopy(item.title)}</strong>{item.price && <span className="lz-package-price">{item.price}</span>}
                     </motion.button>
                   </motion.div>;
                 })}
               </AnimatePresence>
             </div>
           </div>
+          {activePackage&&<div className="lz-package-detail" onMouseEnter={()=>setPackagePaused(true)} onMouseLeave={e=>setPackagePaused(e.currentTarget.contains(document.activeElement))} onFocus={()=>setPackagePaused(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setPackagePaused(false)}}><h3>{displayCopy(activePackage.title)}</h3><strong>{activePackage.price}</strong><p>{packageCopy(activePackage.description)}</p><button className="lz-outline" onClick={e=>setCatalog({mode:'packages',selected:activePackage,trigger:e.currentTarget})}>View package</button></div>}
           {featuredPackages.length > 1 && <div className="lz-packages__controls" aria-label="Package carousel controls">
             <button className="lz-package-arrow" type="button" onClick={() => movePackage(-1)} aria-label="Previous package"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 10H6m0 0 3.5-3.5M6 10l3.5 3.5" /></svg></button>
             <button className="lz-package-arrow" type="button" onClick={() => movePackage(1)} aria-label="Next package"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 10h7m0 0-3.5-3.5M14 10l-3.5 3.5" /></svg></button>
@@ -528,28 +527,18 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
         </section>
 
         {featuredOffers.length > 0 && <section className="lz-offers" id="offers" aria-labelledby="lz-offers-title" onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.preventDefault(); moveOffer(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); moveOffer(1); } }}>
-          <motion.div className="lz-offers__figure" initial={reducedMotion || disableInitialAnimations ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .18 }} transition={{ duration: reducedMotion ? .01 : .75, ease: [.2,.75,.2,1] }}>
-            <img src={offerPortrait} alt="Layali Al Zahra beauty campaign portrait" loading="lazy" />
-          </motion.div>
           <div className="lz-offers__content">
-            <motion.div className="lz-offers__heading" initial={reducedMotion || disableInitialAnimations ? false : { opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ duration: reducedMotion ? .01 : .72, ease: [.2,.75,.2,1] }}>
-              <h2 id="lz-offers-title">Offers</h2>
+            <div className="lz-offers__heading"><h2 id="lz-offers-title">Offers</h2><div className="lz-offers__controls">
               <button className="lz-outline" onClick={e=>setCatalog({mode:"offers",trigger:e.currentTarget})}>All offers</button>
-            </motion.div>
-            <AnimatePresence initial={false} mode="wait">
-              <motion.div key={offerIndex} className="lz-offers__grid" {...offerSwipe} role="group" aria-roledescription="carousel" aria-label="Salon offers" initial={reducedMotion ? false : { opacity: 0, scale: .99 }} animate={{ opacity: 1, scale: 1 }} exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: .99 }} transition={{ duration: reducedMotion ? .01 : .28, ease: [.22,1,.36,1] }}>
-                {visibleOffers.map(({ item }) => <div className="lz-offer-slot" key={item.id}>
-                  <button type="button" className="lz-offer-card" onClick={e=>setCatalog({mode:"offers",selected:item,trigger:e.currentTarget})} style={{ '--offer-image': `url("${item.image}")` } as React.CSSProperties}>
-                    <span className="lz-offer-card__top"><span className="lz-offer-card__badge">{item.badge}</span><span className="lz-offer-card__validity">{item.validUntil}</span></span>
-                    <span className="lz-offer-card__copy"><strong>{item.title.replace(/^((Monday|Midday) Offer\s*[–-]\s*)/i, '')}</strong></span>
-                  </button>
-                </div>)}
-              </motion.div>
-            </AnimatePresence>
-            {featuredOffers.length > 1 && <div className="lz-offers__controls" aria-label="Offer carousel controls">
-              <button className="lz-offers__arrow" type="button" onClick={() => moveOffer(-1)} aria-label="Previous offers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 10H6m0 0 3.5-3.5M6 10l3.5 3.5" /></svg></button>
-              <button className="lz-offers__arrow" type="button" onClick={() => moveOffer(1)} aria-label="Next offers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 10h7m0 0-3.5-3.5M14 10l-3.5 3.5" /></svg></button>
-            </div>}
+              <button className="lz-offers__arrow" type="button" onClick={() => moveOffer(-1)} aria-label="Previous offers">‹</button>
+              <button className="lz-offers__arrow" type="button" onClick={() => moveOffer(1)} aria-label="Next offers">›</button>
+            </div></div>
+            <div ref={offerTrack} className="lz-offer-strip" role="group" aria-label="Salon offers">
+              {featuredOffers.map(item=><button type="button" className="lz-offer-card" key={item.id} onClick={e=>setCatalog({mode:"offers",selected:item,trigger:e.currentTarget})}>
+                <div className="lz-offer-image"><img src={item.image} alt="" loading="lazy" decoding="async"/></div>
+                <div className="lz-offer-info"><span className="lz-offer-valid">{item.validUntil}</span><strong>{item.title.replace(/^((Monday|Midday) Offer\s*[–—-]\s*)/i,'')}</strong><span className="lz-offer-price">{item.badge}</span></div>
+              </button>)}
+            </div>
           </div>
         </section>}
 
@@ -559,7 +548,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
           <div className="lz-review__content"><p className="lz-eyebrow">CLIENT REVIEWS</p>
             <AnimatePresence mode="wait">
               <motion.div key={`${reviewIndex}-${featuredReview.title}`} className="lz-review__quote" initial={reducedMotion ? false : { opacity: 0, x: reviewDirection * 20 }} animate={{ opacity: 1, x: 0 }} exit={reducedMotion ? undefined : { opacity: 0, x: reviewDirection * -20 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
-                <span className="lz-review__rating" aria-label={`${featuredReview.rating ?? 5} out of 5 stars`}>{'★'.repeat(Math.max(0, Math.min(5, featuredReview.rating ?? 5)))}</span>
+                <span className="lz-review__rating" aria-label={`${featuredReview.rating ?? 0} out of 5 stars`}>{'★'.repeat(Math.max(0, Math.min(5, featuredReview.rating ?? 0)))}</span>
                 <blockquote>“{reviewExcerpt}”</blockquote>
                 <p className="lz-review__author">{featuredReview.title}</p>
               </motion.div>
@@ -567,7 +556,8 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
           </div>
           {visibleReviews.length > 1 && <><button className="lz-review__arrow lz-review__arrow--prev" onClick={() => moveReview(-1)} aria-label="Previous review">‹</button><button className="lz-review__arrow lz-review__arrow--next" onClick={() => moveReview(1)} aria-label="Next review">›</button></>}
         </section>}
-        {visibleReviews.length>1&&<details className="lz-all-reviews"><summary>Read all guest reviews</summary>{visibleReviews.map((r,i)=><blockquote key={i}><p>{r.description}</p><cite>{r.title}</cite></blockquote>)}</details>}
+        {visibleReviews.length>1&&<div className="lz-all-reviews"><button className="lz-outline" onClick={e=>{reviewsTrigger.current=e.currentTarget;setReviewsOpen(true)}}>Read all reviews</button></div>}
+        {reviewsOpen&&<EditorialDialog title="Client reviews" onClose={()=>setReviewsOpen(false)} returnFocus={reviewsTrigger.current} wide><div className="lz-review-list">{visibleReviews.map((r,i)=><blockquote key={i}><span aria-label={r.rating? r.rating+' out of 5 stars':undefined}>{r.rating?'★'.repeat(Math.max(0,Math.min(5,r.rating))):null}</span><p>{r.description}</p><cite>{r.title}</cite></blockquote>)}</div></EditorialDialog>}
         <FaqSection />
       </main>
 

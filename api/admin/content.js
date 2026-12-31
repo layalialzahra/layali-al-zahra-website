@@ -8,7 +8,7 @@ async function ensureUniqueSlug(collection, type, slug) {
   let candidate = base;
   let suffix = 2;
   while (await collection.findOne({ type, slug: candidate }, { projection: { _id: 1 } })) {
-    candidate = `${base}-${suffix}`.slice(0, 160);
+    candidate = `${base.slice(0, 159 - String(suffix).length)}-${suffix}`;
     suffix += 1;
   }
   return candidate;
@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     "managed-packages": "package",
     "managed-faqs": "faq",
   };
-  const managedType = managedTypes[req.query?.action];
+  const managedType = Object.hasOwn(managedTypes, req.query?.action) ? managedTypes[req.query?.action] : undefined;
   if (managedType) {
     const { createManagedContentHandler } = await import("../_lib/managed-content-routes.js");
     return createManagedContentHandler(managedType, { admin: true })(req, res);
@@ -64,7 +64,7 @@ export default async function handler(req, res) {
     ensureContentIndexes().catch((error) => console.error("Content index initialization failed", error));
 
     if (req.method === "GET") {
-      await promoteDueScheduledContent(collection);
+      if (process.env.VERCEL_ENV !== "preview") await promoteDueScheduledContent(collection);
       const id = req.query?.id;
       if (id) {
         const objectId = toObjectId(id);

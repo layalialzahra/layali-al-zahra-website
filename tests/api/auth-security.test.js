@@ -71,3 +71,13 @@ test("signed sessions are accepted only when the current stored session version 
   const deletedAdmin = await getValidSession(req, async () => null);
   assert.equal(deletedAdmin, null);
 });
+
+test('preview administration writes are denied before any database operations', async () => {
+  const previous=process.env.VERCEL_ENV;process.env.VERCEL_ENV='preview';
+  try {
+    const {requireAdmin}=await import('../../api/_lib/auth.js');
+    assert.equal(sameOrigin({method:'POST',headers:{host:'example.com',origin:'https://example.com','x-forwarded-proto':'https'}}),false);
+    let status;const res={status(n){status=n;return this},json(){return this},setHeader(){}};
+    assert.equal(await requireAdmin({headers:{}},res),null);assert.equal(status,403);
+  } finally { if(previous===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=previous; }
+});

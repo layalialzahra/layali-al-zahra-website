@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     const username = String(req.body?.username || "").trim().toLowerCase();
     const password = String(req.body?.password || "");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(username)) return res.status(400).json({ success: false, message: "Enter a valid admin email" });
-    if (password.length < 12) return res.status(400).json({ success: false, message: "Password must be at least 12 characters" });
+    if (username.length > 254 || password.length > 1024 || password.length < 12) return res.status(400).json({ success: false, message: "Password must be at least 12 characters" });
     const db = await getDb(); const now = new Date();
     const result = await db.collection("admins").insertOne({ username, passwordHash: hashPassword(password), role: "admin", sessionVersion: 0, createdAt: now, updatedAt: now });
     const admin = { _id: result.insertedId, username, sessionVersion: 0 }; setSession(res, admin);

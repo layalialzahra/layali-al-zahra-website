@@ -161,3 +161,18 @@
   .lz-journal > .lz-journal-grid article:not(:first-child) p { -webkit-line-clamp:2; }
   .lz-journal > .lz-journal-grid article:not(:first-child) h3 { font-size:19px; }
 }
+
+.lz-journal-status { min-height:180px; display:grid; place-items:center; }
+.lz-journal { padding-top:clamp(25px,3vw,42px); padding-bottom:clamp(25px,3vw,42px); }
+.lz-faq { padding-top:22px; padding-bottom:24px; }
+.lz-faq summary,.lz-faq-dialog summary { display:flex; align-items:center; justify-content:space-between; gap:12px; list-style:none; cursor:pointer; min-height:34px; }
+.lz-faq summary::-webkit-details-marker,.lz-faq-dialog summary::-webkit-details-marker { display:none; }
+.lz-faq summary::after,.lz-faq-dialog summary::after { content:'+'; flex:none; font-size:21px; }
+.lz-faq details[open] summary::after,.lz-faq-dialog details[open] summary::after { content:'−'; }
+.lz-faq-dialog details { padding:10px 0; border-bottom:1px solid var(--lz-line); }
+.lz-faq-dialog details p { line-height:1.6; padding:8px 0; }
+.lz-review-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.lz-review-list blockquote { border:1px solid var(--lz-line); padding:16px; margin:0; line-height:1.55; overflow-wrap:anywhere; }
+.lz-review-list blockquote span { color:#895f39; }
+.lz-review-list cite { font-style:normal; font-weight:600; display:block; margin-top:8px; }
+@media(max-width:700px){.lz-review-list{grid-template-columns:1fr}.lz-faq{padding:22px 20px}.lz-faq h2{font-size:30px}}

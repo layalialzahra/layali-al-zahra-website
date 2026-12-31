@@ -5,6 +5,7 @@ import {describe,it,expect,vi} from 'vitest';
 import {CatalogDialog,JournalSection,categoryFor,EditorialDialog} from '../../src/components/EditorialSections';
 import {legacyServicesData} from '../../src/data/legacy-services';
 import {legacyPackagesData} from '../../src/data/legacy-packages';
+import {packageCopy,displayCopy} from '../../src/data/display-copy';
 import {legacyOffersData} from '../../src/data/legacy-offers';
 describe('single-page salon experience',()=>{
  it('keeps brow and lash threading together in the service filter',()=>{
@@ -33,7 +34,7 @@ describe('single-page salon experience',()=>{
   render(<CatalogDialog mode={mode} items={items as any[]} onClose={()=>{}}/>);
   expect(screen.getAllByRole('button').filter(b=>b.classList.contains('lz-catalog-card'))).toHaveLength(items.length);
   fireEvent.click(screen.getAllByRole('button').find(b=>b.classList.contains('lz-catalog-card'))!);
-  expect(screen.getByText(items[0].description)).toBeInTheDocument();
+  expect(screen.getByText(mode==='packages'?packageCopy(items[0].description):displayCopy(items[0].description))).toBeInTheDocument();
   expect(screen.getByRole('link',{name:/book this/i})).toHaveAttribute('href',expect.stringContaining('store.zylu.co'));
  });
  it('reads only public journal endpoints, opens article in dialog and retains shareable URL',async()=>{
@@ -47,4 +48,13 @@ describe('single-page salon experience',()=>{
   expect(within(dialog).getByRole('link',{name:/Open article page/})).toHaveAttribute('href','/blog/sample');
   expect(fetchMock.mock.calls.every(([url])=>url.startsWith('/api/content?'))).toBe(true);
  });
+});
+it('prefetches journal categories and changes tabs without another request',async()=>{
+ const fetchMock=vi.fn(async(url:string)=>({ok:true,json:async()=>({success:true,items:[{_id:url,title:url.includes('type=news')?'News example':url.includes('type=tip')?'Tip example':'Blog example',slug:'sample'}],pages:1})}));
+ vi.stubGlobal('fetch',fetchMock);render(<JournalSection/>);
+ await screen.findByRole('link',{name:/Blog example/});
+ await waitFor(()=>expect(fetchMock).toHaveBeenCalledTimes(3));
+ fireEvent.click(screen.getByRole('button',{name:'Beauty news'}));expect(screen.getByRole('link',{name:/News example/})).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button',{name:'Beauty tips'}));expect(screen.getByRole('link',{name:/Tip example/})).toBeInTheDocument();
+ expect(fetchMock).toHaveBeenCalledTimes(3);
 });

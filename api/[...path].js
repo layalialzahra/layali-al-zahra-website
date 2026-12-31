@@ -96,7 +96,8 @@ export function createApiRouterHandler(options = {}) {
       if (rewrite.handler === "seo-page") req.query = { ...req.query, route: rewrite.route, page: rewrite.page };
       return routes.get(rewrite.handler)(req, res);
     }
-    const route = routeSegments(req).join("/");
+    let route;
+    try { route = routeSegments(req).join("/"); } catch { return fail(res, 400, "Invalid API path"); }
     const handler = routes.get(route);
     if (!handler) return fail(res, 404, "API route not found");
     return handler(req, res);
