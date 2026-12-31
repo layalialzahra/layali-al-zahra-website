@@ -20,7 +20,7 @@ export default function TermsPage() {
             <section>
               <h2 className="text-rose-900 mb-3">2. Booking and Appointments</h2>
               <p className="mb-3">
-                All appointments must be booked in advance through our online booking system, phone, or in person. We reserve the right to refuse service to anyone for any reason.
+                All appointments must be booked in advance through our online booking system, phone or in person. We reserve the right to refuse service to anyone for any reason.
               </p>
               <ul className="list-disc list-inside space-y-2 ml-4">
                 <li>Appointments are subject to availability</li>
@@ -39,7 +39,7 @@ export default function TermsPage() {
                 <li>Cancellations must be made at least 24 hours in advance</li>
                 <li>No-shows or same-day cancellations may result in a cancellation fee</li>
                 <li>Multiple no-shows may result in a deposit requirement for future bookings</li>
-                <li>Cancellations can be made by phone, email, or through our online booking system</li>
+                <li>Cancellations can be made by phone, email or through our online booking system</li>
               </ul>
             </section>
 
@@ -76,7 +76,7 @@ export default function TermsPage() {
                 For the safety and wellbeing of all clients and staff:
               </p>
               <ul className="list-disc list-inside space-y-2 ml-4">
-                <li>Please inform us of any allergies, sensitivities, or medical conditions before your service</li>
+                <li>Please inform us of any allergies, sensitivities or medical conditions before your service</li>
                 <li>We maintain strict hygiene and sanitation protocols</li>
                 <li>All tools and equipment are properly sanitized between clients</li>
                 <li>We reserve the right to refuse service if we believe it may pose a health risk</li>
@@ -153,7 +153,7 @@ export default function TermsPage() {
             <section>
               <h2 className="text-rose-900 mb-3">12. Intellectual Property</h2>
               <p>
-                All content on layalialzahra.com including text, images, logos, and graphics are the property of Layali Al Zahra Beauty Salon LLC and are protected by copyright laws. Unauthorized use is prohibited.
+                All content on layalialzahra.com including text, images, logos and graphics are the property of Layali Al Zahra Beauty Salon LLC and are protected by copyright laws. Unauthorized use is prohibited.
               </p>
             </section>
 
@@ -193,7 +193,7 @@ export default function TermsPage() {
                 Last Updated: October 15, 2025
               </p>
               <p className="text-sm text-gray-600 mt-4">
-                By using our services, you acknowledge that you have read, understood, and agree to be bound by these Terms and Conditions.
+                By using our services, you acknowledge that you have read, understood and agree to be bound by these Terms and Conditions.
               </p>
             </section>
           </div>

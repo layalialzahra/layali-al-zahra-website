@@ -6,24 +6,24 @@ import React from 'react';
           <div className="max-w-4xl mx-auto">
             <div className="bg-white rounded-2xl shadow-lg p-8 md:p-12">
               <h1 className="font-tangerine text-5xl md:text-6xl text-rose-900 text-center mb-2">Privacy Policy</h1>
-              <p className="text-center text-rose-400 mb-8 text-sm">Layali Al Zahra Beauty Salon LLC — Al Barsha 1, Dubai, UAE</p>
+              <p className="text-center text-rose-400 mb-8 text-sm">Layali Al Zahra Beauty Salon LLC, Al Barsha 1, Dubai, UAE</p>
               <p className="text-gray-500 text-sm text-center mb-10">Last updated: December 2026</p>
               <div className="space-y-8 text-gray-700 leading-relaxed">
                 <section>
                   <h2 className="text-rose-800 text-xl font-semibold mb-3">1. About This Policy</h2>
-                  <p>This Privacy Policy explains how Layali Al Zahra Beauty Salon LLC ("we", "us", or "the Salon"), located at Shop No. 1, Tallal 11, Al Barsha 1, Dubai, UAE, collects, uses, and handles personal information in accordance with UAE Federal Decree-Law No. 45 of 2021 on Personal Data Protection (the "UAE PDPL") and any applicable regulations issued under it.</p>
-                  <p className="mt-2">By contacting us, visiting our premises, or using our website at www.layalialzahra.com, you acknowledge that your information may be handled as described in this policy.</p>
+                  <p>This Privacy Policy explains how Layali Al Zahra Beauty Salon LLC ("we", "us" or "the Salon"), located at Shop No. 1, Tallal 11, Al Barsha 1, Dubai, UAE, collects, uses and handles personal information in accordance with UAE Federal Decree-Law No. 45 of 2021 on Personal Data Protection (the "UAE PDPL") and any applicable regulations issued under it.</p>
+                  <p className="mt-2">By contacting us, visiting our premises or using our website at www.layalialzahra.com, you acknowledge that your information may be handled as described in this policy.</p>
                 </section>
                 <section>
                   <h2 className="text-rose-800 text-xl font-semibold mb-3">2. Information We Collect</h2>
                   <p>We may collect the following types of personal information:</p>
                   <ul className="list-disc list-inside mt-3 space-y-2 text-gray-600">
-                    <li><strong>Contact details:</strong> your name, email address, phone number, and WhatsApp number when you contact us or make a booking.</li>
-                    <li><strong>Appointment information:</strong> the date, time, and services you book.</li>
-                    <li><strong>Communications:</strong> messages sent to us via WhatsApp, phone, or email.</li>
+                    <li><strong>Contact details:</strong> your name, email address, phone number and WhatsApp number when you contact us or make a booking.</li>
+                    <li><strong>Appointment information:</strong> the date, time and services you book.</li>
+                    <li><strong>Communications:</strong> messages sent to us via WhatsApp, phone or email.</li>
                     <li><strong>Website usage data:</strong> with your permission, Google Analytics and Meta Pixel may collect page views, device and browser information, cookie identifiers, approximate location and interactions such as booking or enquiry clicks.</li>
                   </ul>
-                  <p className="mt-3">We do not collect sensitive personal data such as financial account details, biometric data, or health records.</p>
+                  <p className="mt-3">We do not collect sensitive personal data such as financial account details, biometric data or health records.</p>
                 </section>
                 <section>
                   <h2 className="text-rose-800 text-xl font-semibold mb-3">3. How We Use Your Information</h2>
@@ -51,7 +51,7 @@ import React from 'react';
                     <li><strong>Meta Pixel:</strong> for advertising measurement and website interaction tracking, subject to your cookie choice. Meta’s privacy policy applies.</li>
                     <li><strong>Web3Forms:</strong> processes submitted enquiry details so we can receive and respond to website messages.</li>
                   </ul>
-                  <p className="mt-3">We do not sell, rent, or trade your personal information to any third party for marketing purposes. We do not share your information with third parties except as described above or when required by UAE law.</p>
+                  <p className="mt-3">We do not sell, rent or trade your personal information to any third party for marketing purposes. We do not share your information with third parties except as described above or when required by UAE law.</p>
                 </section>
                 <section>
                   <h2 className="text-rose-800 text-xl font-semibold mb-3">6. Data Retention</h2>
@@ -71,7 +71,7 @@ import React from 'react';
                 </section>
                 <section>
                   <h2 className="text-rose-800 text-xl font-semibold mb-3">8. Data Security</h2>
-                  <p>We take reasonable steps to protect the personal information we hold from unauthorised access, loss, misuse, or disclosure. However, no method of electronic transmission or storage is completely secure, and we cannot guarantee absolute security.</p>
+                  <p>We take reasonable steps to protect the personal information we hold from unauthorised access, loss, misuse or disclosure. However, no method of electronic transmission or storage is completely secure, and we cannot guarantee absolute security.</p>
                 </section>
                 <section>
                   <h2 className="text-rose-800 text-xl font-semibold mb-3">9. Contact Us</h2>

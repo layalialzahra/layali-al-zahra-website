@@ -41,7 +41,7 @@ function sign(payload) {
 function verify(token) {
   try {
     const [body, signature] = String(token).split(".");
-    if (!body || !signature) return null;
+    if (!body || !signature || String(token).split(".").length !== 2 || String(token).length > 4096) return null;
     const expected = crypto.createHmac("sha256", getSessionSecret()).update(body).digest("base64url");
     const a = Buffer.from(signature); const b = Buffer.from(expected);
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
@@ -52,7 +52,7 @@ function verify(token) {
 }
 function parseCookies(req) {
   const header = req.headers?.cookie || "";
-  const cookies = {};
+  const cookies = Object.create(null);
   for (const part of header.split(";").filter(Boolean)) {
     const index = part.indexOf("=");
     if (index < 0) continue;
@@ -145,6 +145,8 @@ export function clearSession(res) {
   res.setHeader("Set-Cookie", `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; ${process.env.NODE_ENV === "production" ? "Secure; " : ""}`);
 }
 export async function requireAdmin(req, res) {
+  res.setHeader?.("Cache-Control", "no-store, max-age=0");
+  if (process.env.VERCEL_ENV === "preview") { res.status(403).json({ success: false, message: "Administration is disabled on review deployments" }); return null; }
   let session;
   try {
     session = await getValidSession(req);
@@ -158,6 +160,7 @@ export async function requireAdmin(req, res) {
 }
 export function sameOrigin(req) {
   const method = String(req.method || "GET").toUpperCase();
+  if (process.env.VERCEL_ENV === "preview" && !["GET", "HEAD", "OPTIONS"].includes(method)) return false;
   const origin = req.headers?.origin;
   // Browser state-changing requests must carry an Origin header. SameSite cookies
   // are defence in depth, not a substitute for validating write origins.

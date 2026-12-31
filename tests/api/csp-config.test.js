@@ -49,3 +49,9 @@ test("homepage SSR rewrite and server bundle are configured without adding a fun
   assert.ok(config.functions["api/[...path].js"].includeFiles.includes("dist/index.html"));
   assert.ok(config.functions["api/[...path].js"].includeFiles.includes("server-dist/**"));
 });
+
+test('CSP denies external framing, base URL manipulation and cross-origin form submission',()=>{
+  assert.deepEqual(directives['frame-ancestors'],["'self'"]);
+  assert.deepEqual(directives['base-uri'],["'self'"]);
+  assert.deepEqual(directives['form-action'],["'self'"]);
+});

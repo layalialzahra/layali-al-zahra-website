@@ -73,3 +73,16 @@ describe('original redesign carousel regression checks', () => {
     expect(vi.mocked(fetch).mock.calls.some(([url])=>url==='/api/enquiry')).toBe(false);
   });
 });
+it('opens reviews in a dialog and gives packages a readable detail area',async()=>{
+ render(<HomePage onNavigate={()=>{}} reviews={[{title:'First reviewer',initials:'FR',description:'First review text',rating:5},{title:'Second reviewer',initials:'SR',description:'Second review text',rating:4}]} disableInitialAnimations/>);
+ expect(document.querySelector('.lz-package-detail h3')?.textContent).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'Read all reviews'}));
+ const dialog=screen.getByRole('dialog',{name:'Client reviews'});
+ expect(within(dialog).getByText('Second review text')).toBeInTheDocument();
+ fireEvent.click(within(dialog).getByRole('button',{name:'Close dialog'}));
+ await waitFor(()=>expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+ fireEvent.click(screen.getByRole('button',{name:'All questions'}));
+ const faq=screen.getByRole('dialog',{name:'Frequently asked questions'});
+ fireEvent.change(within(faq).getByRole('searchbox'),{target:{value:'zz-no-matching-faq'}});
+ expect(within(faq).getByText('No matching questions.')).toBeInTheDocument();
+});

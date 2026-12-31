@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     const type = req.query?.type ? String(req.query.type).trim().toLowerCase() : null;
     const category = req.query?.category ? String(req.query.category).trim() : null;
     const slug = req.query?.slug ? String(req.query.slug).trim().toLowerCase() : null;
-    const page = Math.max(1, Number.parseInt(String(req.query?.page || "1"), 10) || 1);
+    const page = Math.min(500, Math.max(1, Number.parseInt(String(req.query?.page || "1"), 10) || 1));
     const limit = Math.min(24, Math.max(1, Number.parseInt(String(req.query?.limit || "12"), 10) || 12));
     const now = new Date();
     if (process.env.VERCEL_ENV !== "preview") await promoteDueScheduledContent(collection, now);
@@ -37,8 +37,9 @@ export default async function handler(req, res) {
     const filter = { $or: [{ status: "published", $or: [{ publishDate: null }, { publishDate: { $lte: now } }] }, { status: "scheduled", publishDate: { $lte: now } }] };
     if (type) filter.type = type;
     if (category) filter.category = category;
+    const options = req.query?.summary === "1" ? { projection: { body: 0, tip1: 0, tip2: 0, tip3: 0, tip4: 0, tip5: 0 } } : {};
     const [items, total] = await Promise.all([
-      collection.find(filter).sort({ publishDate: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).toArray(),
+      collection.find(filter, options).sort({ publishDate: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).toArray(),
       collection.countDocuments(filter),
     ]);
     return res.status(200).json({ success: true, items: items.map((item) => serializeContent(item, { publicOnly: true })), page, limit, total, pages: Math.ceil(total / limit) });

@@ -1,5 +1,6 @@
+import { allowRequest } from './request-limit.js';
 // Never expose provider credentials to the frontend or send preview enquiries.
-export function createEnquiryHandler({fetchImpl=globalThis.fetch,env=process.env}={}) {
+export function createEnquiryHandler({fetchImpl=globalThis.fetch,env=process.env,rateLimit=allowRequest}={}) {
  return async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   const reply=(status,success,message)=>res.status(status).json({success,message});
@@ -13,6 +14,7 @@ export function createEnquiryHandler({fetchImpl=globalThis.fetch,env=process.env
   const name=typeof body?.name==='string'?body.name.trim():'',email=typeof body?.email==='string'?body.email.trim():'',message=typeof body?.message==='string'?body.message.trim():'';
   if(!name||name.length>160||email.length>254||!/^\S+@\S+\.\S+$/.test(email)||!message||message.length>4000||body?.botcheck)return reply(400,false,'Please enter valid enquiry details.');
   try{
+   if(!(await rateLimit(req,'enquiry',8,15*60*1000))){res.setHeader('Retry-After','900');return reply(429,false,'Too many enquiries. Please try again later.');}
    const r=await fetchImpl('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:key,subject:'New enquiry from Layali Al Zahra website',from_name:name,name,email,message}),signal:AbortSignal.timeout(10000)});
    const result=await r.json();
    if(!r.ok||result.success!==true)return reply(502,false,'Enquiry could not be sent.');

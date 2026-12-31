@@ -1,3 +1,4 @@
+import { allowRequest } from '../_lib/request-limit.js';
 import { adminExists, findAdmin, getValidSession, clearSession, sameOrigin, verifyPassword, hashPassword } from "../_lib/auth.js";
 import { getDb } from "../_lib/mongodb.js";
 
@@ -15,11 +16,12 @@ export default async function handler(req, res) {
     const currentPassword = String(req.body?.currentPassword || "");
     const newPassword = String(req.body?.newPassword || "");
     const confirmPassword = String(req.body?.confirmPassword || "");
-    if (!currentPassword || !newPassword) return res.status(400).json({ success: false, message: "Current and new passwords are required" });
+    if (!currentPassword || !newPassword || currentPassword.length > 1024 || newPassword.length > 1024 || confirmPassword.length > 1024) return res.status(400).json({ success: false, message: "Current and new passwords are required" });
     if (newPassword.length < 12) return res.status(400).json({ success: false, message: "New password must be at least 12 characters" });
     if (newPassword !== confirmPassword) return res.status(400).json({ success: false, message: "New passwords do not match" });
     if (newPassword === currentPassword) return res.status(400).json({ success: false, message: "New password must be different from the current password" });
 
+    if (!(await allowRequest(req, "admin-password", 10, 15 * 60 * 1000))) { res.setHeader("Retry-After", "900"); return res.status(429).json({ success: false, message: "Too many attempts. Please try again later." }); }
     const admin = await findAdmin(session.username);
     if (!admin || !verifyPassword(currentPassword, admin.passwordHash)) return res.status(401).json({ success: false, message: "Current password is incorrect" });
 

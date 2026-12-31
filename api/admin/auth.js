@@ -1,6 +1,9 @@
+import { allowRequest } from '../_lib/request-limit.js';
 import { adminExists, findAdmin, getValidSession, setSession, clearSession, sameOrigin, verifyPassword, checkLoginRateLimit, recordLoginFailure, clearLoginFailures } from "../_lib/auth.js";
 
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store, max-age=0");
+  if (process.env.VERCEL_ENV === "preview") return res.status(403).json({ success: false, message: "Administration is disabled on review deployments" });
   try {
     if (req.method === "GET") {
       const session = await getValidSession(req);
@@ -20,7 +23,8 @@ export default async function handler(req, res) {
     if (!(await adminExists())) return res.status(503).json({ success: false, message: "Admin account is not configured" });
     const username = String(req.body?.username || "").trim().toLowerCase();
     const password = String(req.body?.password || "");
-    if (!username || !password) return res.status(401).json({ success: false, message: "Invalid credentials" });
+    if (!username || !password || username.length > 254 || password.length > 1024) return res.status(401).json({ success: false, message: "Invalid credentials" });
+    if (!(await allowRequest(req, "admin-login", 30, 15 * 60 * 1000))) { res.setHeader("Retry-After", "900"); return res.status(429).json({ success: false, message: "Too many login attempts. Please try again later." }); }
     const limit = await checkLoginRateLimit(req, username);
     if (!limit.allowed) {
       res.setHeader("Retry-After", String(limit.retryAfterSeconds || 1800));
