@@ -472,3 +472,8 @@ html { scroll-behavior: smooth; }
  .lz-review__quote { height:165px; }
 }
 @media(prefers-reduced-motion:reduce){.lz-offer-image img,.lz-offer-info{transition:none!important}}
+
+/* Consistent editorial alignment, unobtrusive scroll controls and no image flash. */
+@media(min-width:701px){.lz-offers{padding-left:max(24px,calc((100vw - 1250px)/2));padding-right:max(24px,calc((100vw - 1250px)/2));}}
+.lz-offer-strip{scrollbar-width:none;padding-bottom:5px}.lz-offer-strip::-webkit-scrollbar{display:none}
+@media(max-width:700px){.lz-journal .lz-section-head,.lz-faq .lz-section-head{gap:8px;margin-bottom:12px}.lz-journal .lz-section-head h2,.lz-faq .lz-section-head h2{margin:0}.lz-contact__meta a,.lz-contact__meta p{line-height:1.55}}

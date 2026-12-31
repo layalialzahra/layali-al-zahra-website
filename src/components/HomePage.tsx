@@ -535,7 +535,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
             </div></div>
             <div ref={offerTrack} className="lz-offer-strip" role="group" aria-label="Salon offers">
               {featuredOffers.map(item=><button type="button" className="lz-offer-card" key={item.id} onClick={e=>setCatalog({mode:"offers",selected:item,trigger:e.currentTarget})}>
-                <div className="lz-offer-image"><img src={item.image} alt="" loading="lazy" decoding="async"/></div>
+                <div className="lz-offer-image"><img src={item.image} alt="" loading="eager" decoding="async"/></div>
                 <div className="lz-offer-info"><span className="lz-offer-valid">{item.validUntil}</span><strong>{item.title.replace(/^((Monday|Midday) Offer\s*[–—-]\s*)/i,'')}</strong><span className="lz-offer-price">{item.badge}</span></div>
               </button>)}
             </div>
@@ -547,7 +547,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
           <div className="lz-review__scrim" aria-hidden="true" />
           <div className="lz-review__content"><p className="lz-eyebrow">CLIENT REVIEWS</p>
             <AnimatePresence mode="wait">
-              <motion.div key={`${reviewIndex}-${featuredReview.title}`} className="lz-review__quote" initial={reducedMotion ? false : { opacity: 0, x: reviewDirection * 20 }} animate={{ opacity: 1, x: 0 }} exit={reducedMotion ? undefined : { opacity: 0, x: reviewDirection * -20 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
+              <motion.div key={`${reviewIndex}-${featuredReview.title}`} className="lz-review__quote" initial={reducedMotion ? false : { opacity: 0, x: reviewDirection * 20 }} animate={{ opacity: 1, x: 0 }} exit={reducedMotion ? undefined : { opacity: 0, x: reviewDirection * -20 }} transition={{ duration: reducedMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}>
                 <span className="lz-review__rating" aria-label={`${featuredReview.rating ?? 0} out of 5 stars`}>{'★'.repeat(Math.max(0, Math.min(5, featuredReview.rating ?? 0)))}</span>
                 <blockquote>“{reviewExcerpt}”</blockquote>
                 <p className="lz-review__author">{featuredReview.title}</p>
@@ -565,7 +565,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
         <section className="lz-contact" aria-labelledby="lz-contact-title">
           <div className="lz-contact__intro">
             <img className="lz-footer__logo" src={brandLogoLight} alt="Layali Al Zahra Beauty Salon" />
-            <h2 id="lz-contact-title">Contact us.</h2>
+            <h2 id="lz-contact-title">Contact us</h2>
             <p>Contact us for appointments, service enquiries and availability.</p>
             <div className="lz-contact__meta">
               <div id="lounge"><span>VISIT THE LOUNGE</span><a href={mapUrl} target="_blank" rel="noreferrer">Shop 1, Al Telal 11<br />Near Westzone Supermarket, Al Barsha 1, Dubai</a></div>
