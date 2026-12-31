@@ -435,7 +435,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
               <div className="lz-cover__shade" aria-hidden="true" />
               <PanelHeader menuOpen={menuOpen} setMenuOpen={setMenuOpen} reducedMotion={reducedMotion} />
               <div className="lz-cover__copy"><motion.div style={{ y: coverCopyY }}>
-                <h1>Beauty salon in<br />Al Barsha<span className="lz-sr-only">, Dubai — Layali Al Zahra Beauty Lounge</span></h1>
+                <h1>Beauty salon in <br />Al Barsha<span className="lz-sr-only">, Dubai — Layali Al Zahra Beauty Lounge</span></h1>
                 <p className="lz-cover__intro">Hair, nails, skin care, makeup and bridal services for women.</p>
                 <div className="lz-hero-actions"><a className="lz-cover__cta" href={bookingUrl} target="_blank" rel="noreferrer">Book an appointment</a><a className="lz-hero-explore" href="#services">Explore services</a></div>
               </motion.div></div>
@@ -541,7 +541,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
                 {visibleOffers.map(({ item }) => <div className="lz-offer-slot" key={item.id}>
                   <button type="button" className="lz-offer-card" onClick={e=>setCatalog({mode:"offers",selected:item,trigger:e.currentTarget})} style={{ '--offer-image': `url("${item.image}")` } as React.CSSProperties}>
                     <span className="lz-offer-card__top"><span className="lz-offer-card__badge">{item.badge}</span><span className="lz-offer-card__validity">{item.validUntil}</span></span>
-                    <span className="lz-offer-card__copy"><strong>{item.title.replace(/^((Monday|Midday) Offer\s*[–-]\s*)/i, '')}</strong><span>{item.description}</span></span>
+                    <span className="lz-offer-card__copy"><strong>{item.title.replace(/^((Monday|Midday) Offer\s*[–-]\s*)/i, '')}</strong></span>
                   </button>
                 </div>)}
               </motion.div>
