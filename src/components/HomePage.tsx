@@ -435,10 +435,9 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
               <div className="lz-cover__shade" aria-hidden="true" />
               <PanelHeader menuOpen={menuOpen} setMenuOpen={setMenuOpen} reducedMotion={reducedMotion} />
               <div className="lz-cover__copy"><motion.div style={{ y: coverCopyY }}>
-                <p className="lz-eyebrow">LADIES’ BEAUTY SALON · AL BARSHA, DUBAI</p>
-                <h1>A little time.<br />All yours.<span className="lz-sr-only"> — Layali Al Zahra Beauty Lounge, ladies’ salon in Al Barsha, Dubai</span></h1>
-                <p className="lz-cover__intro">Hair, nails, skin and beauty care in the heart of Al Barsha.</p>
-                <div className="lz-hero-actions"><a className="lz-cover__cta" href={bookingUrl} target="_blank" rel="noreferrer">Book your visit <span aria-hidden="true">↗</span></a><a className="lz-hero-explore" href="#services">Explore services <span aria-hidden="true">↓</span></a></div>
+                <h1>Beauty salon in<br />Al Barsha<span className="lz-sr-only">, Dubai — Layali Al Zahra Beauty Lounge</span></h1>
+                <p className="lz-cover__intro">Hair, nails, skin care, makeup and bridal services for women.</p>
+                <div className="lz-hero-actions"><a className="lz-cover__cta" href={bookingUrl} target="_blank" rel="noreferrer">Book an appointment</a><a className="lz-hero-explore" href="#services">Explore services</a></div>
               </motion.div></div>
             </motion.section>
 
@@ -446,11 +445,10 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
               <PanelHeader inverse menuOpen={menuOpen} setMenuOpen={setMenuOpen} reducedMotion={reducedMotion} />
               <div className="lz-fit-panel__body">
                 <div className="lz-fit-panel__copy">
-                  <p className="lz-eyebrow">MADE AROUND YOU</p>
-                  <h2>Good care.<br />Your way.</h2>
+                  <h2>Hair, beauty<br />&amp; bridal</h2>
                   <a className="lz-fit-panel__cta" href="#services">Explore our services</a>
                 </div>
-                <div className="lz-fit-panel__portraits" aria-label="Hair, skin and bridal services">
+                <div className="lz-fit-panel__portraits" aria-label="Hair styling and bridal services">
                   <motion.figure style={{ y: portraitOneY }}><img src={haircutPhoto} alt="Haircut in progress" /><figcaption>Hair</figcaption></motion.figure>
                   <motion.figure style={{ y: portraitTwoY }}><img src={finishPhoto} alt="Freshly styled blonde hair" /><figcaption>Style</figcaption></motion.figure>
                   <motion.figure style={{ y: portraitThreeY }}><img src={bridalPhoto} alt="Bridal hair detail" /><figcaption>Bridal</figcaption></motion.figure>
@@ -464,11 +462,11 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
       <main className="lz-main">
         <section className="lz-services" id="services">
           <motion.div className="lz-services__heading" initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: [0.2, 0.75, 0.2, 1] }}>
-            <div><p className="lz-eyebrow">THE GOOD PART</p><h2>Choose what feels right.</h2></div>
+            <h2>Services</h2>
             <div className="lz-service-actions"><button onClick={() => setAutoPlay(v=>!v)} aria-pressed={!autoPlay} className="lz-motion-toggle">{autoPlay ? "Pause carousels" : "Play carousels"}</button><button onClick={e => setCatalog({mode:'services',trigger:e.currentTarget})}>See all services</button></div>
           </motion.div>
           {visibleServiceCards.length > 0 && <motion.div className="lz-services__carousel" role="group" aria-roledescription="carousel" aria-label="Service categories" initial={reducedMotion || disableInitialAnimations ? false : { opacity: 0, y: 55 }} animate={serviceRevealPlayed ? { opacity: 1, y: 0 } : reducedMotion || disableInitialAnimations ? { opacity: 1, y: 0 } : { opacity: 0, y: 34 }} transition={{ duration: 0.88, delay: 0.08, ease: [0.2, 0.75, 0.2, 1] }} onMouseEnter={() => setServicePaused(true)} onMouseLeave={e => setServicePaused(e.currentTarget.contains(document.activeElement))} onFocus={() => setServicePaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setServicePaused(false); }} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.preventDefault(); moveService(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); moveService(1); } }}>
-            <div className="lz-services__stage" ref={serviceStage} data-moving={serviceMoving} {...serviceSwipe}>
+            <div className="lz-services__stage" ref={serviceStage} data-moving={serviceMoving} data-float={autoPlay && pageVisible && servicesInView && !catalog && !reducedMotion} {...serviceSwipe}>
               {visibleServiceCards.map(({ service, offset }) => {
                 const pose = servicePose(offset);
                 const entryOffset = serviceRevealPlayed && Math.abs(offset) === (compactServiceStage ? 2 : 3) && Math.sign(offset) === serviceDirection ? offset + serviceDirection : offset;
@@ -478,7 +476,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
                 return <motion.div className="lz-service-slot" data-offset={offset} key={service.id} style={{ zIndex: 10 - Math.abs(offset), pointerEvents: pose.opacity === 0 ? "none" : undefined }} aria-hidden={pose.opacity === 0} initial={reducedMotion || disableInitialAnimations ? false : initialPose} animate={serviceRevealPlayed ? pose : reducedMotion || disableInitialAnimations ? pose : { ...pose, y: pose.y + 18, opacity: 0 }} transition={{ x: { duration: reducedMotion ? 0.01 : 0.46, ease: [0.22, 1, 0.36, 1] }, y: { duration: reducedMotion ? 0.01 : 0.52, ease: [0.22, 1, 0.36, 1] }, scale: { duration: reducedMotion ? 0.01 : 0.52, ease: [0.22, 1, 0.36, 1] }, rotateY: { duration: reducedMotion ? 0.01 : 0.52, ease: [0.22, 1, 0.36, 1] }, rotateZ: { duration: reducedMotion ? 0.01 : 0.52, ease: [0.22, 1, 0.36, 1] }, opacity: { duration: reducedMotion ? 0.01 : 0.4, ease: [0.22, 1, 0.36, 1] } }}>
                   <motion.button className="lz-service-card" type="button" tabIndex={pose.opacity === 0 ? -1 : 0} disabled={pose.opacity === 0} onClick={e => { if (serviceMoving && e.detail > 0) return; if (offset === 0) setCatalog({mode:'services',trigger:e.currentTarget,selected:serviceData.find(item=>String(item.id)===service.id)}); else { setServiceDirection(Math.sign(offset)); setServiceIndex((index) => wrapIndex(index + offset, services.length)); } }} aria-current={offset === 0 ? 'true' : undefined} aria-label={offset === 0 ? `Explore ${service.name} services` : `Bring ${service.name} to the centre`}
                     transition={{ duration: reducedMotion ? 0 : .22 }}
-                    whileHover={reducedMotion ? undefined : { y: -10, scale: 1.035, transition: { duration: 0.24, ease: [0.2, 0.75, 0.2, 1] } }}
+                    whileHover={reducedMotion ? undefined : { y: -10, scale: 1.06, transition: { duration: 0.24, ease: [0.2, 0.75, 0.2, 1] } }}
                     whileFocus={reducedMotion ? undefined : { y: -7, scale: 1.02 }}
                     whileTap={reducedMotion ? undefined : { scale: 0.985 }}>
                     <img className="lz-service-card__photo" src={service.image} alt={service.alt} loading="lazy" />
@@ -497,10 +495,10 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
 
         <section className="lz-packages" id="packages" aria-labelledby="lz-packages-title">
           <div className="lz-packages__heading">
-            <h2 id="lz-packages-title">Good things, together.</h2><button className="lz-outline" onClick={e=>setCatalog({mode:"packages",trigger:e.currentTarget})}>All packages</button>
+            <h2 id="lz-packages-title">Packages</h2><button className="lz-outline" onClick={e=>setCatalog({mode:"packages",trigger:e.currentTarget})}>All packages</button>
           </div>
           {featuredPackages.length === 0 && <p className="lz-empty">Contact the lounge for available packages.</p>}
-          <div className="lz-packages__stage" hidden={!featuredPackages.length} ref={packageStage} data-moving={packageMoving} {...packageSwipe} role="group" aria-roledescription="carousel" aria-label="Salon packages" onMouseEnter={() => setPackagePaused(true)} onMouseLeave={e => setPackagePaused(e.currentTarget.contains(document.activeElement))} onFocus={() => setPackagePaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setPackagePaused(false); }} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.preventDefault(); movePackage(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); movePackage(1); } }}>
+          <div className="lz-packages__stage" hidden={!featuredPackages.length} ref={packageStage} data-moving={packageMoving} data-float={autoPlay && pageVisible && packagesInView && !catalog && !reducedMotion} {...packageSwipe} role="group" aria-roledescription="carousel" aria-label="Salon packages" onMouseEnter={() => setPackagePaused(true)} onMouseLeave={e => setPackagePaused(e.currentTarget.contains(document.activeElement))} onFocus={() => setPackagePaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setPackagePaused(false); }} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.preventDefault(); movePackage(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); movePackage(1); } }}>
             <div className="lz-packages__circles">
               <AnimatePresence custom={packageDirection} initial={false}>
                 {visiblePackageCards.map(({ offset, item }) => {
@@ -515,7 +513,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
                     ? { ...previousPose, opacity: 0 }
                     : previousPose;
                   return <motion.div className="lz-package-orbit" key={item.id} role="listitem" aria-label={item.title} initial={reducedMotion || packageIndex === 0 && !packageMoving ? false : initialPose} animate={pose} variants={{ leave: (direction: number) => ({ x: (offset - direction) * packageStep, opacity: 0, scale: .5, transition: { duration: reducedMotion ? .01 : .35 } }) }} exit="leave" transition={reducedMotion ? { duration: .01 } : { duration: .48, ease: [0.22,1,0.36,1] }} style={{ zIndex: 10 - distance }}>
-                    <motion.button className="lz-package-circle" type="button" onClick={e => { if (packageMoving && e.detail > 0) return; offset === 0 ? setCatalog({mode:'packages',selected:item,trigger:e.currentTarget}) : movePackage(offset); }} transition={{ duration: reducedMotion ? 0 : .22 }} whileHover={reducedMotion ? undefined : { scale: 1.045, y: -8 }} whileTap={reducedMotion ? undefined : { scale: .98 }} aria-current={offset === 0 ? 'true' : undefined} aria-label={offset === 0 ? `View ${item.title}, ${item.price}` : `Show ${item.title} in the centre`} style={{ backgroundImage: `url("${item.image}")` }}>
+                    <motion.button className="lz-package-circle" type="button" onClick={e => { if (packageMoving && e.detail > 0) return; offset === 0 ? setCatalog({mode:'packages',selected:item,trigger:e.currentTarget}) : movePackage(offset); }} transition={{ duration: reducedMotion ? 0 : .22 }} whileHover={reducedMotion ? undefined : { scale: 1.06, y: -10 }} whileTap={reducedMotion ? undefined : { scale: .98 }} aria-current={offset === 0 ? 'true' : undefined} aria-label={offset === 0 ? `View ${item.title}, ${item.price}` : `Show ${item.title} in the centre`} style={{ backgroundImage: `url("${item.image}")` }}>
                       <small>{item.category}</small><strong>{item.title}</strong>{offset === 0 && item.price && <span className="lz-package-price">{item.price}</span>}
                     </motion.button>
                   </motion.div>;
@@ -535,7 +533,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
           </motion.div>
           <div className="lz-offers__content">
             <motion.div className="lz-offers__heading" initial={reducedMotion || disableInitialAnimations ? false : { opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ duration: reducedMotion ? .01 : .72, ease: [.2,.75,.2,1] }}>
-              <div><p className="lz-eyebrow">A LITTLE EXTRA</p><h2 id="lz-offers-title">Good things,<br />for today.</h2></div>
+              <h2 id="lz-offers-title">Offers</h2>
               <button className="lz-outline" onClick={e=>setCatalog({mode:"offers",trigger:e.currentTarget})}>All offers</button>
             </motion.div>
             <AnimatePresence initial={false} mode="wait">
@@ -558,7 +556,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
         <JournalSection />
         {featuredReview && <section className="lz-review" ref={reviewStage} aria-label="Guest reviews" onMouseEnter={() => setReviewPaused(true)} onMouseLeave={e => setReviewPaused(e.currentTarget.contains(document.activeElement))} onFocus={() => setReviewPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setReviewPaused(false); }}>
           <div className="lz-review__scrim" aria-hidden="true" />
-          <div className="lz-review__content"><p className="lz-eyebrow">KIND WORDS FROM OUR GUESTS</p>
+          <div className="lz-review__content"><p className="lz-eyebrow">CLIENT REVIEWS</p>
             <AnimatePresence mode="wait">
               <motion.div key={`${reviewIndex}-${featuredReview.title}`} className="lz-review__quote" initial={reducedMotion ? false : { opacity: 0, x: reviewDirection * 20 }} animate={{ opacity: 1, x: 0 }} exit={reducedMotion ? undefined : { opacity: 0, x: reviewDirection * -20 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
                 <span className="lz-review__rating" aria-label={`${featuredReview.rating ?? 5} out of 5 stars`}>{'★'.repeat(Math.max(0, Math.min(5, featuredReview.rating ?? 5)))}</span>
@@ -577,9 +575,8 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
         <section className="lz-contact" aria-labelledby="lz-contact-title">
           <div className="lz-contact__intro">
             <img className="lz-footer__logo" src={brandLogoLight} alt="Layali Al Zahra Beauty Salon" />
-            <p className="lz-eyebrow">A MOMENT, JUST FOR YOU</p>
             <h2 id="lz-contact-title">Contact us.</h2>
-            <p>Tell us what you have in mind. We’ll help you find the right treatment and a time that works.</p>
+            <p>Contact us for appointments, service enquiries and availability.</p>
             <div className="lz-contact__meta">
               <div id="lounge"><span>VISIT THE LOUNGE</span><a href={mapUrl} target="_blank" rel="noreferrer">Shop 1, Al Telal 11<br />Near Westzone Supermarket, Al Barsha 1, Dubai</a></div>
               <div><span>CALL OR WRITE</span><a href="tel:+971523706025">+971 52 370 6025</a><a href="tel:+97143475545">+971 4 347 5545</a><a href="tel:+97143571060">+971 4 357 1060</a><a href="mailto:info@layalialzahra.com">info@layalialzahra.com</a></div>
