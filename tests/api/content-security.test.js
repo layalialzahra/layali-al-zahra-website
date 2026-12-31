@@ -27,3 +27,12 @@ test("public content serialization uses an allowlist and sanitizes legacy stored
   assert.equal(adminItem.status, "draft");
   assert.equal(adminItem.passwordHash, undefined);
 });
+
+test("public display removes long dashes in visible text only, preserves source links and stored body",()=>{
+ const body='<p>Hair care — what to know <a href="https://example.com/a-b">Source</a></p>';
+ const doc={_id:"a",body};
+ assert.match(serializeContent(doc,{publicOnly:true}).body,/Hair care: what to know/);
+ assert.match(serializeContent(doc,{publicOnly:true}).body,/https:\/\/example.com\/a-b/);
+ assert.equal(serializeContent(doc).body,body);
+ assert.doesNotMatch(sanitizeBody('<img src="//example.com/tracker.png">'), /src=/);
+});

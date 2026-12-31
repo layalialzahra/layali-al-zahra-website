@@ -27,6 +27,7 @@ const SANITIZE_OPTIONS = {
   },
   allowedSchemes: ["http", "https", "mailto", "tel"],
   disallowedTagsMode: "discard",
+  allowProtocolRelative: false,
   transformTags: {
     a: (tagName, attributes) => ({
       tagName,
@@ -37,8 +38,10 @@ const SANITIZE_OPTIONS = {
   },
 };
 
-export function sanitizeBody(value) {
-  return sanitizeHtml(String(value || ""), SANITIZE_OPTIONS);
+export function sanitizeBody(value, editorialDisplay = false) {
+  // Transform visible text only, not hrefs, source citations, attributes or stored CMS content.
+  const options = editorialDisplay ? {...SANITIZE_OPTIONS, textFilter:text=>text.replace(/\s*[—–]\s*/g, ': ')} : SANITIZE_OPTIONS;
+  return sanitizeHtml(String(value || ""), options);
 }
 
 export async function ensureContentIndexes() {
@@ -129,7 +132,7 @@ export function serializeContent(doc, { publicOnly = false } = {}) {
   for (const field of (publicOnly ? CONTENT_PUBLIC_FIELDS : CONTENT_ADMIN_FIELDS)) {
     if (!Object.hasOwn(doc, field)) continue;
     const value = doc[field];
-    if (field === "body") output.body = sanitizeBody(value);
+    if (field === "body") output.body = sanitizeBody(value, publicOnly);
     else if (["createdAt", "updatedAt", "publishDate"].includes(field)) {
       output[field] = value?.toISOString?.() || value || null;
     } else output[field] = value;

@@ -12,7 +12,7 @@ import { legacyPackagesData } from '../data/legacy-packages.js';
 import { legacyOffersData } from '../data/legacy-offers.js';
 import { loadPublicOffers, loadPublicPackages, loadPublicServices } from '../data/managed-content-public';
 import './homepage-editorial.css';
-import { displayCopy, packageCopy } from '../data/display-copy';
+import { displayCopy, packageCopy, packageTitle } from '../data/display-copy';
 import { CatalogDialog, JournalSection, FaqSection, EditorialDialog } from './EditorialSections';
 import './editorial-sections.css';
 
@@ -235,6 +235,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
   const [reviewsOpen,setReviewsOpen] = useState(false);
   const reviewsTrigger=useRef<HTMLElement|null>(null);
   const offerTrack=useRef<HTMLDivElement>(null);
+  const [offerBounds,setOfferBounds]=useState({previous:false,next:true});
   const [reviewIndex, setReviewIndex] = useState(0);
   const [reviewPaused, setReviewPaused] = useState(false);
   const [reviewDirection, setReviewDirection] = useState(1);
@@ -303,11 +304,21 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
 
   const featuredPackages = useMemo(() => packageCarouselItems(packages), [packages]);
   const featuredOffers = useMemo(() => offerCarouselItems(offers), [offers]);
+  useEffect(()=>{
+    const track=offerTrack.current;
+    if(!track)return;
+    const update=()=>setOfferBounds({previous:track.scrollLeft>2,next:track.scrollLeft+track.clientWidth<track.scrollWidth-2});
+    update();track.addEventListener("scroll",update,{passive:true});
+    const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(update):null;
+    observer?.observe(track);
+    window.addEventListener("resize",update);
+    return()=>{track.removeEventListener("scroll",update);observer?.disconnect();window.removeEventListener("resize",update)};
+  },[featuredOffers]);
   const moveOffer = (direction: number) => {
     const track=offerTrack.current;
     if(!track)return;
     const card=track.querySelector('.lz-offer-card');
-    if(card)track.scrollBy({left:direction*(card.getBoundingClientRect().width+16),behavior:reducedMotion?'instant':'smooth'});
+    if(card)track.scrollBy({left:direction*(card.getBoundingClientRect().width+Number.parseFloat(getComputedStyle(track).columnGap||'0')),behavior:reducedMotion?'instant':'smooth'});
   };
 
   const compactPackageCarousel = packageStageWidth > 0 && packageStageWidth <= 700;
@@ -512,14 +523,14 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
                     : previousPose;
                   return <motion.div className="lz-package-orbit" key={item.id} role="listitem" aria-label={item.title} initial={reducedMotion || packageIndex === 0 && !packageMoving ? false : initialPose} animate={pose} variants={{ leave: (direction: number) => ({ x: (offset - direction) * packageStep, opacity: 0, scale: .5, transition: { duration: reducedMotion ? .01 : .35 } }) }} exit="leave" transition={reducedMotion ? { duration: .01 } : { duration: .48, ease: [0.22,1,0.36,1] }} style={{ zIndex: 10 - distance }}>
                     <motion.button className="lz-package-circle" type="button" onClick={e => { if (packageMoving && e.detail > 0) return; offset === 0 ? setCatalog({mode:'packages',selected:item,trigger:e.currentTarget}) : movePackage(offset); }} transition={{ duration: reducedMotion ? 0 : .22 }} whileHover={reducedMotion ? undefined : { scale: 1.06, y: -10 }} whileTap={reducedMotion ? undefined : { scale: .98 }} aria-current={offset === 0 ? 'true' : undefined} aria-label={offset === 0 ? `View ${item.title}, ${item.price}` : `Show ${item.title} in the centre`} style={{ backgroundImage: `url("${item.image}")` }}>
-                      <strong>{displayCopy(item.title)}</strong>{item.price && <span className="lz-package-price">{item.price}</span>}
+                      <strong>{packageTitle(item.title,item.category)}</strong>{item.price && <span className="lz-package-price">{item.price}</span>}
                     </motion.button>
                   </motion.div>;
                 })}
               </AnimatePresence>
             </div>
           </div>
-          {activePackage&&<div className="lz-package-detail" onMouseEnter={()=>setPackagePaused(true)} onMouseLeave={e=>setPackagePaused(e.currentTarget.contains(document.activeElement))} onFocus={()=>setPackagePaused(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setPackagePaused(false)}}><h3>{displayCopy(activePackage.title)}</h3><strong>{activePackage.price}</strong><p>{packageCopy(activePackage.description)}</p><button className="lz-outline" onClick={e=>setCatalog({mode:'packages',selected:activePackage,trigger:e.currentTarget})}>View package</button></div>}
+          {activePackage&&<div className="lz-package-detail" onMouseEnter={()=>setPackagePaused(true)} onMouseLeave={e=>setPackagePaused(e.currentTarget.contains(document.activeElement))} onFocus={()=>setPackagePaused(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setPackagePaused(false)}}><h3>{displayCopy(activePackage.category)}</h3><p>{packageCopy(activePackage.description)}</p><button className="lz-outline" onClick={e=>setCatalog({mode:'packages',selected:activePackage,trigger:e.currentTarget})}>View package</button></div>}
           {featuredPackages.length > 1 && <div className="lz-packages__controls" aria-label="Package carousel controls">
             <button className="lz-package-arrow" type="button" onClick={() => movePackage(-1)} aria-label="Previous package"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 10H6m0 0 3.5-3.5M6 10l3.5 3.5" /></svg></button>
             <button className="lz-package-arrow" type="button" onClick={() => movePackage(1)} aria-label="Next package"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 10h7m0 0-3.5-3.5M14 10l-3.5 3.5" /></svg></button>
@@ -530,13 +541,13 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
           <div className="lz-offers__content">
             <div className="lz-offers__heading"><h2 id="lz-offers-title">Offers</h2><div className="lz-offers__controls">
               <button className="lz-outline" onClick={e=>setCatalog({mode:"offers",trigger:e.currentTarget})}>All offers</button>
-              <button className="lz-offers__arrow" type="button" onClick={() => moveOffer(-1)} aria-label="Previous offers">‹</button>
-              <button className="lz-offers__arrow" type="button" onClick={() => moveOffer(1)} aria-label="Next offers">›</button>
+              <button className="lz-offers__arrow" type="button" onClick={() => moveOffer(-1)} aria-label="Previous offers" disabled={!offerBounds.previous}>‹</button>
+              <button className="lz-offers__arrow" type="button" onClick={() => moveOffer(1)} aria-label="Next offers" disabled={!offerBounds.next}>›</button>
             </div></div>
             <div ref={offerTrack} className="lz-offer-strip" role="group" aria-label="Salon offers">
               {featuredOffers.map(item=><button type="button" className="lz-offer-card" key={item.id} onClick={e=>setCatalog({mode:"offers",selected:item,trigger:e.currentTarget})}>
                 <div className="lz-offer-image"><img src={item.image} alt="" loading="eager" decoding="async"/></div>
-                <div className="lz-offer-info"><span className="lz-offer-valid">{item.validUntil}</span><strong>{item.title.replace(/^((Monday|Midday) Offer\s*[–—-]\s*)/i,'')}</strong><span className="lz-offer-price">{item.badge}</span></div>
+                <div className="lz-offer-info"><span className="lz-offer-valid">{displayCopy(item.validUntil)}</span><strong>{displayCopy(item.title.replace(/^((Monday|Midday) Offer\s*[–—-]\s*)/i,''))}</strong><span className="lz-offer-price">{displayCopy(item.badge)}</span><span className="lz-offer-view">View offer</span></div>
               </button>)}
             </div>
           </div>
@@ -545,18 +556,19 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
         <JournalSection />
         {featuredReview && <section className="lz-review" ref={reviewStage} aria-label="Guest reviews" onMouseEnter={() => setReviewPaused(true)} onMouseLeave={e => setReviewPaused(e.currentTarget.contains(document.activeElement))} onFocus={() => setReviewPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setReviewPaused(false); }}>
           <div className="lz-review__scrim" aria-hidden="true" />
-          <div className="lz-review__content"><p className="lz-eyebrow">CLIENT REVIEWS</p>
+          <div className="lz-review__content"><h2 className="lz-review-title">Client reviews</h2>
             <AnimatePresence mode="wait">
               <motion.div key={`${reviewIndex}-${featuredReview.title}`} className="lz-review__quote" initial={reducedMotion ? false : { opacity: 0, x: reviewDirection * 20 }} animate={{ opacity: 1, x: 0 }} exit={reducedMotion ? undefined : { opacity: 0, x: reviewDirection * -20 }} transition={{ duration: reducedMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}>
-                <span className="lz-review__rating" aria-label={`${featuredReview.rating ?? 0} out of 5 stars`}>{'★'.repeat(Math.max(0, Math.min(5, featuredReview.rating ?? 0)))}</span>
+                <span className="lz-review__rating" aria-label={featuredReview.rating ? `${featuredReview.rating} out of 5 stars` : undefined}>{'★'.repeat(Math.max(0, Math.min(5, featuredReview.rating ?? 0)))}</span>
                 <blockquote>“{reviewExcerpt}”</blockquote>
                 <p className="lz-review__author">{featuredReview.title}</p>
               </motion.div>
             </AnimatePresence>
+          {visibleReviews.length>1&&<div className="lz-all-reviews"><button className="lz-outline" onClick={e=>{reviewsTrigger.current=e.currentTarget;setReviewsOpen(true)}}>Read all reviews</button></div>}
           </div>
           {visibleReviews.length > 1 && <><button className="lz-review__arrow lz-review__arrow--prev" onClick={() => moveReview(-1)} aria-label="Previous review">‹</button><button className="lz-review__arrow lz-review__arrow--next" onClick={() => moveReview(1)} aria-label="Next review">›</button></>}
         </section>}
-        {visibleReviews.length>1&&<div className="lz-all-reviews"><button className="lz-outline" onClick={e=>{reviewsTrigger.current=e.currentTarget;setReviewsOpen(true)}}>Read all reviews</button></div>}
+        
         {reviewsOpen&&<EditorialDialog title="Client reviews" onClose={()=>setReviewsOpen(false)} returnFocus={reviewsTrigger.current} wide><div className="lz-review-list">{visibleReviews.map((r,i)=><blockquote key={i}><span aria-label={r.rating? r.rating+' out of 5 stars':undefined}>{r.rating?'★'.repeat(Math.max(0,Math.min(5,r.rating))):null}</span><p>{r.description}</p><cite>{r.title}</cite></blockquote>)}</div></EditorialDialog>}
         <FaqSection />
       </main>
@@ -594,9 +606,9 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
               setContactStatus({ message: 'We could not send that just now. Please contact us by WhatsApp or phone.', success: false });
             } finally { setContactSubmitting(false); }
           }}>
-            <label htmlFor="lz-contact-name">Your name<input id="lz-contact-name" name="name" autoComplete="name" placeholder="Name" required value={contactForm.name} onChange={(event) => setContactForm({ ...contactForm, name: event.target.value })} /></label>
-            <label htmlFor="lz-contact-email">Email address<input id="lz-contact-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required value={contactForm.email} onChange={(event) => setContactForm({ ...contactForm, email: event.target.value })} /></label>
-            <label htmlFor="lz-contact-message">How can we help?<textarea id="lz-contact-message" name="message" rows={3} placeholder="Your message" required value={contactForm.message} onChange={(event) => setContactForm({ ...contactForm, message: event.target.value })} /></label>
+            <label htmlFor="lz-contact-name">Your name<input id="lz-contact-name" name="name" maxLength={160} autoComplete="name" placeholder="Name" required value={contactForm.name} onChange={(event) => setContactForm({ ...contactForm, name: event.target.value })} /></label>
+            <label htmlFor="lz-contact-email">Email address<input id="lz-contact-email" name="email" maxLength={254} type="email" autoComplete="email" placeholder="you@example.com" required value={contactForm.email} onChange={(event) => setContactForm({ ...contactForm, email: event.target.value })} /></label>
+            <label htmlFor="lz-contact-message">How can we help?<textarea id="lz-contact-message" name="message" maxLength={4000} rows={3} placeholder="Your message" required value={contactForm.message} onChange={(event) => setContactForm({ ...contactForm, message: event.target.value })} /></label>
             {contactStatus && <p className={`lz-contact__status${contactStatus.success ? ' lz-contact__success' : ''}`} role="status">{contactStatus.message}</p>}
             <p className="lz-contact-privacy">By sending, you agree to our <a href="/privacy-policy">Privacy Policy</a>.</p><button className="lz-contact__send" type="submit" disabled={contactSubmitting}>{contactSubmitting ? 'Sending…' : 'Send an enquiry'}</button>
           </form>

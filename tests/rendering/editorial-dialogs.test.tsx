@@ -58,3 +58,15 @@ it('prefetches journal categories and changes tabs without another request',asyn
  fireEvent.click(screen.getByRole('button',{name:'Beauty tips'}));expect(screen.getByRole('link',{name:/Tip example/})).toBeInTheDocument();
  expect(fetchMock).toHaveBeenCalledTimes(3);
 });
+
+it('removes both types of long dash and separates package label from treatment',async()=>{
+ const {packageTitle}=await import('../../src/data/display-copy');
+ expect(displayCopy('Midday Glow – Wash, Cut & Blow Dry')).toBe('Midday Glow: Wash, Cut & Blow Dry');
+ expect(displayCopy('Care — advice, tips, and booking')).toBe('Care: advice, tips and booking');
+ expect(packageTitle('Midday Glow – Wash, Cut & Blow Dry','Midday Glow')).toBe('Wash, Cut & Blow Dry');
+});
+it('booking links fall back to the salon for unrelated or deceptive destinations',async()=>{
+ const {book,BOOK}=await import('../../src/components/EditorialSections');
+ for(const value of ['https://example.com/','https://store.zylu.co.example.com/','https://store.zylu.co@evil.example/','javascript:alert(1)','https://store.zylu.co/business/other/services'])expect(book(value)).toBe(BOOK);
+ expect(book(BOOK)).toBe(BOOK);
+});
