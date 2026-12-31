@@ -1,0 +1,59 @@
+// @vitest-environment jsdom
+import React from 'react';
+import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import HomePage, { wrapIndex } from '../../src/components/HomePage';
+
+beforeEach(() => {
+  vi.stubGlobal('IntersectionObserver', class { observe(){} unobserve(){} disconnect(){} });
+  vi.stubGlobal('ResizeObserver', class { observe(){} unobserve(){} disconnect(){} });
+  vi.stubGlobal('fetch', vi.fn(async () => ({ok:true, json:async()=>({success:true,enabled:false,items:[],pages:1})})));
+});
+const mount = () => render(<HomePage onNavigate={()=>{}} reviews={[]} disableInitialAnimations/>);
+const centered = (selector:string) => document.querySelector(selector+' [aria-current="true"]')?.getAttribute('aria-label');
+describe('original redesign carousel regression checks', () => {
+  it('wraps safely for empty and shrinking CMS lists',()=>{
+    expect(wrapIndex(-1,3)).toBe(2);
+    expect(wrapIndex(-19,4)).toBe(1);
+    expect(wrapIndex(10,3)).toBe(1);
+    expect(wrapIndex(3,0)).toBe(0);
+  });
+  it('retains both original carousels and cycles the service cards in both directions',async()=>{
+    mount();
+    const start = centered('.lz-services__stage');
+    expect(start).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'Next service category'}));
+    expect(centered('.lz-services__stage')).not.toBe(start);
+    fireEvent.click(screen.getByRole('button',{name:'Previous service category'}));
+    expect(centered('.lz-services__stage')).toBe(start);
+    fireEvent.click(document.querySelector('.lz-services__stage [aria-current="true"]')!);
+    expect(await screen.findByRole('dialog',{name:'Service menu'})).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button',{name:'Close dialog'}));
+    await waitFor(()=>expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+  it('swipes the package carousel without triggering the detail popup',()=>{
+    mount();
+    const stage = screen.getByRole('group',{name:'Salon packages'});
+    const start = centered('.lz-packages__stage');
+    fireEvent.touchStart(stage,{touches:[{clientX:200,clientY:80}]});
+    fireEvent.touchEnd(stage,{changedTouches:[{clientX:80,clientY:85}]});
+    expect(centered('.lz-packages__stage')).not.toBe(start);
+    fireEvent.click(stage.querySelector('[aria-current="true"]')!);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const next = centered('.lz-packages__stage');
+    fireEvent.touchStart(stage,{touches:[{clientX:80,clientY:80}]});
+    fireEvent.touchEnd(stage,{changedTouches:[{clientX:85,clientY:200}]});
+    expect(centered('.lz-packages__stage')).toBe(next);
+  });
+  it('offers an explicit pause/play toggle and preserves the preview-only contact safeguard', async()=>{
+    mount();
+    fireEvent.click(screen.getByRole('button',{name:'Pause carousels'}));
+    expect(screen.getByRole('button',{name:'Play carousels'})).toHaveAttribute('aria-pressed','true');
+    fireEvent.change(screen.getByLabelText('Your name'),{target:{value:'QA Test'}});
+    fireEvent.change(screen.getByLabelText('Email address'),{target:{value:'qa@example.com'}});
+    fireEvent.change(screen.getByLabelText('How can we help?'),{target:{value:'Preview regression test only'}});
+    fireEvent.click(screen.getByRole('button',{name:'Send an enquiry'}));
+    expect(await screen.findByText('Preview only: enquiry validated. No email sent.')).toBeInTheDocument();
+    expect(vi.mocked(fetch).mock.calls.some(([url])=>url==='/api/enquiry')).toBe(false);
+  });
+});

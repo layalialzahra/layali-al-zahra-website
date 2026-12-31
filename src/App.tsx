@@ -36,7 +36,7 @@ export default function App({ initialPathname, initialReviews, initialContent, i
     return routeToPage(pathname, hash);
   });
   useEffect(() => {
-    const handleLocationChange = () => {
+    const handleLocationChange = (event?: Event) => {
       if (window.location.hash === '#terms') { window.location.replace('/terms-and-conditions' + window.location.search); return; }
       if (window.location.hash === '#privacy') {
         window.location.replace('/privacy-policy' + window.location.search); return;
@@ -46,10 +46,11 @@ export default function App({ initialPathname, initialReviews, initialContent, i
       setCurrentPage(page);
       const staticTitle = pageTitles[page] || pageTitles[page.split(':')[0]];
       if (staticTitle && !page.includes(':')) document.title = staticTitle;
-      if (page === 'home' && window.location.hash) {
+      // Native anchor navigation already scrolls; do not restart it on hashchange.
+      if (!event && page === 'home' && window.location.hash) {
         const id = window.location.hash.slice(1);
         requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'}));
-      } else if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
+      } else if (!event && !window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
     };
 
     window.addEventListener('hashchange', handleLocationChange);
