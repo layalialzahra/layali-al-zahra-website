@@ -2,7 +2,6 @@
 :root{--lz-ink:#2e211e;--lz-paper:#f5eee6;--lz-line:#d7c5b5;--lz-taupe:#786459;--lz-accent:#a7785b}
 .lz-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .lz-main{position:relative;z-index:1}
-.layali-home-page [id]{scroll-margin-top:32px}
 .lz-cover__cta{background:#f4e9df!important;color:#34231f!important;font-weight:600;min-height:44px}
 .lz-panel-nav{gap:clamp(12px,2vw,29px)!important}
 .lz-packages__heading{align-items:center;flex-wrap:wrap;gap:18px}
@@ -10,12 +9,12 @@
 .lz-outline{padding:10px 18px;border:1px solid #e6d1c4;color:#fff8f2;min-height:44px;background:transparent;border-radius:2px;font-size:12px}
 .lz-outline:hover,.lz-outline:focus-visible{background:#f1e5db;color:var(--lz-ink)}
 .lz-dialog-overlay{position:fixed;inset:0;background:#211614b5;backdrop-filter:blur(10px);z-index:10010;animation:lz-fade .18s ease both}
-.lz-dialog{position:fixed;z-index:10011;top:50%;left:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 36px);display:flex;flex-direction:column;background:var(--lz-paper);color:var(--lz-ink);border:1px solid #e2d3c3;border-radius:12px;box-shadow:0 24px 80px #140d0d70;overflow:hidden;font-family:Arial,sans-serif;animation:lz-fade .2s ease both}
+.lz-dialog{position:fixed;z-index:10011;top:50%;left:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 36px);display:flex;flex-direction:column;background:var(--lz-paper);color:var(--lz-ink);border:1px solid #e2d3c3;border-radius:12px;box-shadow:0 24px 80px #140d0d70;overflow:hidden;font-family:Arial,sans-serif;animation:lz-dialog-enter .2s cubic-bezier(.2,.75,.2,1) both}
 .lz-dialog-wide{width:min(1000px,calc(100vw - 32px))}
 .lz-dialog-header{display:flex;align-items:center;justify-content:space-between;padding:20px 28px;border-bottom:1px solid var(--lz-line);gap:12px}
 .lz-dialog-header h2{font-family:Georgia,serif;font-size:clamp(24px,4vw,35px);font-weight:400;line-height:1.12;margin:0}
 .lz-dialog-close{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--lz-line);background:transparent;color:var(--lz-ink);cursor:pointer}
-.lz-dialog-body{overflow:auto;overscroll-behavior:contain;padding:24px 28px}
+.lz-dialog-body{overflow:auto;min-height:0;overscroll-behavior:contain;padding:24px 28px}
 .lz-catalog-controls{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
 .lz-search{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--lz-line);border-radius:4px;min-height:44px;flex:1;color:var(--lz-taupe)}
 .lz-search input{width:100%;min-width:0;border:0;background:transparent;color:var(--lz-ink);font:inherit;outline:none}
@@ -118,4 +117,16 @@
   .layali-home-page [id] { scroll-margin-top:110px; }
   .lz-dialog-header,.lz-dialog-body { padding:12px; }
   .lz-catalog-controls { flex-wrap:wrap; }
+}
+
+@keyframes lz-dialog-enter { from { opacity:0; transform:translate(-50%,-48%) scale(.985); } to { opacity:1; transform:translate(-50%,-50%) scale(1); } }
+.lz-dialog .lz-catalog-card { transition:border-color .2s ease,background .2s ease; }
+.lz-dialog .lz-catalog-card:hover { background:#f3e8dc; }
+.lz-treatment-list>div>div { min-width:0; overflow-wrap:anywhere; }
+@media(max-width:700px) {
+  .lz-dialog-header { flex-shrink:0; }
+  .lz-search input { font-size:16px; }
+  .lz-treatment-list>div { flex-wrap:wrap; }
+  .lz-journal,.lz-faq { padding:30px 20px; }
+  .lz-journal-grid article a>div { padding:16px; }
 }

@@ -20,10 +20,6 @@ describe("homepage server rendering and hydration", () => {
   it.each(["/", "/home"])("renders route-aware homepage HTML for %s with published reviews and no unpublished text", (pathname) => {
     const html = render(pathname, publishedReviews);
     expect(html).toContain("A little time.");
-    expect(html).toContain("Popular treatment categories");
-    expect(html).toContain("Hair care");
-    expect(html).toContain("Nails &amp; hands");
-    expect(html).toContain("Explore services");
     expect(html).toContain("Published sample reviewer");
     expect(html).toContain("Approved review text");
     expect(html).not.toContain("Unpublished sample reviewer");
@@ -91,3 +87,4 @@ describe("homepage server rendering and hydration", () => {
     }
   });
 });
+
