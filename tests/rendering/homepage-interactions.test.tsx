@@ -5,6 +5,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import HomePage, { wrapIndex } from '../../src/components/HomePage';
 
 beforeEach(() => {
+  const originalRect = HTMLElement.prototype.getBoundingClientRect;
+  vi.spyOn(HTMLElement.prototype,'getBoundingClientRect').mockImplementation(function(this:HTMLElement){
+    if(this.matches('.lz-services__stage,.lz-packages__stage')) return new DOMRect(0,0,390,350);
+    return originalRect.call(this);
+  });
   vi.stubGlobal('IntersectionObserver', class { observe(){} unobserve(){} disconnect(){} });
   vi.stubGlobal('ResizeObserver', class { observe(){} unobserve(){} disconnect(){} });
   vi.stubGlobal('fetch', vi.fn(async () => ({ok:true, json:async()=>({success:true,enabled:false,items:[],pages:1})})));
@@ -30,6 +35,17 @@ describe('original redesign carousel regression checks', () => {
     expect(await screen.findByRole('dialog',{name:'Service menu'})).toBeInTheDocument();
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button',{name:'Close dialog'}));
     await waitFor(()=>expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+  it('ignores an immediate pointer click while a carousel card is transitioning',async()=>{
+    mount();
+    fireEvent.click(screen.getByRole('button',{name:'Next service category'}));
+    const stage = document.querySelector('.lz-services__stage')!;
+    expect(stage).toHaveAttribute('data-moving','true');
+    fireEvent.click(stage.querySelector('[aria-current="true"]')!,{detail:1});
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(()=>expect(stage).toHaveAttribute('data-moving','false'),{timeout:1500});
+    fireEvent.click(stage.querySelector('[aria-current="true"]')!,{detail:1});
+    expect(await screen.findByRole('dialog',{name:'Service menu'})).toBeInTheDocument();
   });
   it('swipes the package carousel without triggering the detail popup',()=>{
     mount();
