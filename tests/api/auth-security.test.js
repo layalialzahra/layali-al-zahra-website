@@ -81,3 +81,11 @@ test('preview administration writes are denied before any database operations', 
     assert.equal(await requireAdmin({headers:{}},res),null);assert.equal(status,403);
   } finally { if(previous===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=previous; }
 });
+
+test("malformed stored password hashes never authenticate", async()=>{
+ const {verifyPassword,hashPassword}=await import("../../api/_lib/auth.js");
+ const password="strong-fixture-password";
+ assert.equal(verifyPassword(password,hashPassword(password)),true);
+ assert.equal(verifyPassword(password,"scrypt$16384$8$1$$"),false);
+ assert.equal(verifyPassword(password,"scrypt$16384$8$1$AA$AA"),false);
+});

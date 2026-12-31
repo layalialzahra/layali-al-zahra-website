@@ -86,3 +86,11 @@ it('opens reviews in a dialog and gives packages a readable detail area',async()
  fireEvent.change(within(faq).getByRole('searchbox'),{target:{value:'zz-no-matching-faq'}});
  expect(within(faq).getByText('No matching questions.')).toBeInTheDocument();
 });
+
+it('keeps one price on each package and no long dashes on its visible label',()=>{
+ mount();
+ const selected=document.querySelector('.lz-package-circle[aria-current=true]')!;
+ expect(selected.querySelectorAll('.lz-package-price')).toHaveLength(1);
+ expect(selected.textContent).not.toMatch(/[—–]/);
+ expect(document.querySelector('.lz-package-detail')?.textContent).not.toMatch(/AED/);
+});

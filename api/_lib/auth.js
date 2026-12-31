@@ -26,9 +26,10 @@ export function hashPassword(password) {
 export function verifyPassword(password, stored) {
   try {
     const [algorithm, n, r, p, saltValue, hashValue] = String(stored).split("$");
-    if (algorithm !== "scrypt") return false;
+    if (algorithm !== "scrypt" || Number(n) !== SCRYPT.N || Number(r) !== SCRYPT.r || Number(p) !== SCRYPT.p || typeof password !== "string" || password.length > 1024) return false;
     const salt = Buffer.from(saltValue, "base64url");
     const expected = Buffer.from(hashValue, "base64url");
+    if (salt.length !== 16 || expected.length !== SCRYPT.keyLength) return false;
     const actual = crypto.scryptSync(password, salt, expected.length, { N: Number(n), r: Number(r), p: Number(p), maxmem: 32 * 1024 * 1024 });
     return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
   } catch { return false; }

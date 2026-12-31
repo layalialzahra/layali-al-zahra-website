@@ -14,10 +14,19 @@ const plainPackages:Record<string,string> = {
  'Gelish pedicure + gelish manicure + relaxing foot massage — the complete nail treat':'Gelish manicure, pedicure and foot massage.',
 };
 export function displayCopy(value:string):string {
- return String(value||'').replace(/\s*—\s*/g,' – ');
+ return String(value||'').replace(/\s*[—–]\s*/g, ': ').replace(/,\s+(and|or)\s+/gi, ' $1 ');
 }
 export function packageCopy(value:string):string {
  if(Object.hasOwn(plainPackages,value))return plainPackages[value];
- if(/^(Half Arms|Full Arms|Full body waxing)\b/.test(value)&&value.includes('—'))return value.split('—')[0].trim();
  return displayCopy(value);
+}
+
+// Keep a category label distinct from the specific package name.
+export function packageTitle(title:string,category:string):string {
+ const name=String(title||'').trim(), label=String(category||'').trim();
+ if(label&&name.toLowerCase().startsWith(label.toLowerCase())){
+  const rest=name.slice(label.length).replace(/^\s*[:–—-]\s*/, '').trim();
+  if(rest && rest!==name) return displayCopy(rest);
+ }
+ return displayCopy(name);
 }
