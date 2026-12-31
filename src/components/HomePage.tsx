@@ -65,6 +65,23 @@ function mapServiceCategories(items: any[]): ServiceCategoryCard[] {
 
 const fallbackServiceCategories = mapServiceCategories(legacyServicesData);
 
+type HeroService = 'hair' | 'style' | 'bridal';
+
+// Derive the shortcuts from the same published service data as the main menu.
+export function heroServiceSelection(items: any[], kind: HeroService) {
+  const category = (id: string, title: string) => items.find(item => String(item.id) === id || String(item.title).toLowerCase().trim() === title);
+  const cuts = category('hair-cuts', 'hair cuts');
+  if (kind === 'hair') return cuts;
+  const hair = category('hair-treatments', 'hair treatments');
+  const makeup = category('makeup', 'makeup services');
+  const styling = (hair?.subservices || []).filter((item:any) => /blow\s*dry|up\s*style|restyle|hair\s*styl/i.test(item.name || ''));
+  if (kind === 'style') return styling.length ? { id:'hero-styling', title:'Hair styling', image:hair?.image, subservices:styling } : hair;
+  const bridal = (makeup?.subservices || []).filter((item:any) => /bridal/i.test(item.name || ''));
+  const upstyles = styling.filter((item:any) => /up\s*style/i.test(item.name || ''));
+  const options = [...bridal,...upstyles];
+  return options.length ? { id:'hero-bridal', title:'Bridal makeup & hair styling', image:bridalPhoto, subservices:options } : makeup;
+}
+
 type HomePackage = (typeof legacyPackagesData)[number] & { bookingUrl?: string };
 const packageCarouselItems = (items: HomePackage[]) => items.filter((item) => item?.title && item.image);
 type HomeOffer = (typeof legacyOffersData)[number] & { bookingUrl?: string };
@@ -455,9 +472,18 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
                   <a className="lz-fit-panel__cta" href="#services">Explore our services</a>
                 </div>
                 <div className="lz-fit-panel__portraits" aria-label="Hair styling and bridal services">
-                  <motion.figure style={{ y: portraitOneY }}><img src={haircutPhoto} alt="Haircut in progress" /><figcaption>Hair</figcaption></motion.figure>
-                  <motion.figure style={{ y: portraitTwoY }}><img src={finishPhoto} alt="Freshly styled blonde hair" /><figcaption>Style</figcaption></motion.figure>
-                  <motion.figure style={{ y: portraitThreeY }}><img src={bridalPhoto} alt="Bridal hair detail" /><figcaption>Bridal</figcaption></motion.figure>
+                  <motion.figure style={{ y: portraitOneY }}>
+                    <button type="button" className="lz-portrait-action" aria-label="Explore haircuts" aria-haspopup="dialog" onClick={e=>setCatalog({mode:'services',selected:heroServiceSelection(serviceData,'hair'),trigger:e.currentTarget})}><img src={haircutPhoto} alt="" /></button>
+                    <figcaption aria-hidden="true">Hair</figcaption>
+                  </motion.figure>
+                  <motion.figure style={{ y: portraitTwoY }}>
+                    <button type="button" className="lz-portrait-action" aria-label="Explore hair styling" aria-haspopup="dialog" onClick={e=>setCatalog({mode:'services',selected:heroServiceSelection(serviceData,'style'),trigger:e.currentTarget})}><img src={finishPhoto} alt="" /></button>
+                    <figcaption aria-hidden="true">Style</figcaption>
+                  </motion.figure>
+                  <motion.figure style={{ y: portraitThreeY }}>
+                    <button type="button" className="lz-portrait-action" aria-label="Explore bridal makeup and hair styling" aria-haspopup="dialog" onClick={e=>setCatalog({mode:'services',selected:heroServiceSelection(serviceData,'bridal'),trigger:e.currentTarget})}><img src={bridalPhoto} alt="" /></button>
+                    <figcaption aria-hidden="true">Bridal</figcaption>
+                  </motion.figure>
                 </div>
               </div>
             </motion.section>
