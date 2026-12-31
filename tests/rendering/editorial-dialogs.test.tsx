@@ -44,7 +44,7 @@ describe('single-page salon experience',()=>{
   await waitFor(()=>expect(screen.getByRole('link',{name:/Published article/})).toHaveAttribute('href','/blog/sample'));
   fireEvent.click(screen.getByRole('link',{name:/Published article/}));
   const dialog=await screen.findByRole('dialog');await waitFor(()=>expect(within(dialog).getByText('Verified article body')).toBeInTheDocument());
-  expect(within(dialog).getByRole('link',{name:/shareable article/})).toHaveAttribute('href','/blog/sample');
+  expect(within(dialog).getByRole('link',{name:/Open article page/})).toHaveAttribute('href','/blog/sample');
   expect(fetchMock.mock.calls.every(([url])=>url.startsWith('/api/content?'))).toBe(true);
  });
 });
