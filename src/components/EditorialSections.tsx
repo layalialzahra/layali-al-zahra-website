@@ -60,6 +60,7 @@ export function JournalSection() {
  type Result={items:Article[];pages:number;error?:boolean};
  const [cache,setCache]=useState<Record<string,Result>>({});
  const requests=useRef(new Set<string>());
+ const preloadedImages=useRef(new Map<string,HTMLImageElement>());
  const journalTrigger=useRef<HTMLElement|null>(null);
  const mounted=useRef(true);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
@@ -73,7 +74,7 @@ export function JournalSection() {
    }).then(result=>{
      if(!mounted.current)return;
      setCache(prev=>({...prev,[key]:result}));
-     if(n===1&&typeof Image!=='undefined')result.items.slice(0,3).forEach(item=>{if(item.featuredImage){const image=new Image();image.decoding='async';image.src=item.featuredImage;}});
+     if(n===1&&typeof Image!=='undefined')result.items.slice(0,3).forEach(item=>{if(item.featuredImage&&!preloadedImages.current.has(item.featuredImage)){const image=new Image();image.decoding='async';image.src=item.featuredImage;preloadedImages.current.set(item.featuredImage,image);}});
    }).catch(()=>{if(mounted.current)setCache(prev=>({...prev,[key]:{items:[],pages:1,error:true}}));})
    .finally(()=>requests.current.delete(key));
  };
@@ -82,9 +83,9 @@ export function JournalSection() {
  const result=cache[type+':'+page],previewResult=cache[type+':1'];
  const change=(t:Type)=>{setType(t);setPage(1)};
  const nav=<div className="lz-pills" aria-label="Article types">{(Object.keys(labels) as Type[]).map(t=><button key={t} aria-pressed={t===type} onClick={()=>change(t)}>{labels[t]}</button>)}</div>;
- const cards=(rows:Article[])=><div className="lz-journal-grid">{rows.map(item=><article key={item._id||item.slug}><a href={'/'+route(type)+'/'+encodeURIComponent(item.slug)} onClick={e=>{if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();setArticle({type,item,trigger:e.currentTarget});}}}>{item.featuredImage&&<img src={item.featuredImage} alt={item.altText||item.title} loading="lazy"/>}<div>{item.publishDate&&<time dateTime={item.publishDate}>{new Date(item.publishDate).toLocaleDateString('en-GB',{timeZone:'Asia/Dubai'})}</time>}<h3>{displayCopy(item.title)}</h3>{item.excerpt&&<p>{displayCopy(item.excerpt)}</p>}<span>Read more</span></div></a></article>)}</div>;
+ const cards=(rows:Article[],preview=false)=><div className="lz-journal-grid">{rows.map(item=><article key={item._id||item.slug}><a href={'/'+route(type)+'/'+encodeURIComponent(item.slug)} onClick={e=>{if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();setArticle({type,item,trigger:e.currentTarget});}}}>{item.featuredImage&&<img src={item.featuredImage} alt={item.altText||item.title} loading={preview?"eager":"lazy"} decoding="async"/>}<div>{item.publishDate&&<time dateTime={item.publishDate}>{new Date(item.publishDate).toLocaleDateString('en-GB',{timeZone:'Asia/Dubai'})}</time>}<h3>{displayCopy(item.title)}</h3>{item.excerpt&&<p>{displayCopy(item.excerpt)}</p>}<span>Read more</span></div></a></article>)}</div>;
  const state=(data:Result|undefined,n:number)=>!data?<p className="lz-journal-status" role="status">Loading articles…</p>:data.error?<p role="alert">Articles are temporarily unavailable. <button className="lz-text-action" onClick={()=>{setCache(prev=>{const next={...prev};delete next[type+':'+n];return next});load(type,n)}}>Try again</button></p>:!data.items.length?<p>No articles are published in this category yet.</p>:null;
- return <section id="journal" className="lz-journal"><div className="lz-section-head"><h2>Beauty journal</h2><button className="lz-outline" onClick={e=>{journalTrigger.current=e.currentTarget;setExpanded(true)}}>Browse the journal</button></div>{nav}{state(previewResult,1)||cards(previewResult!.items.slice(0,3))}
+ return <section id="journal" className="lz-journal"><div className="lz-section-head"><h2>Beauty journal</h2><button className="lz-outline" onClick={e=>{journalTrigger.current=e.currentTarget;setExpanded(true)}}>Browse the journal</button></div>{nav}{state(previewResult,1)||cards(previewResult!.items.slice(0,3),true)}
  {expanded&&<EditorialDialog title="Beauty journal" onClose={()=>{setExpanded(false);setPage(1)}} returnFocus={journalTrigger.current} scrollKey={type + ":" + page} wide>{nav}{state(result,page)||cards(result!.items)}{result&&!result.error&&result.pages>1&&<div className="lz-page-controls"><button disabled={page<=1} onClick={()=>setPage(n=>n-1)}>Previous</button><span>Page {page} of {result.pages}</span><button disabled={page>=result.pages} onClick={()=>setPage(n=>n+1)}>Next</button></div>}</EditorialDialog>}
  {article&&<EditorialDialog title={labels[article.type]} onClose={()=>setArticle(null)} returnFocus={article.trigger} wide><ContentDetailPage key={article.item.slug} type={article.type} slug={article.item.slug} embedded onRelatedService={()=>{setArticle(null);setExpanded(false);requestAnimationFrame(()=>document.getElementById("services")?.scrollIntoView({behavior:"smooth"}))}}/><a className="lz-text-action" href={'/'+route(article.type)+'/'+encodeURIComponent(article.item.slug)} >Open article page</a></EditorialDialog>}
  </section>;
