@@ -102,3 +102,16 @@ it('settles on one hero scene and does not flicker when scrolling around the thr
  expect(nextHeroScene(true,.32)).toBe(true);
  expect(nextHeroScene(true,.26)).toBe(false);
 });
+
+
+it('maps hero portraits to published service selections without inventing prices',async()=>{
+ const {heroServiceSelection}=await import('../../src/components/HomePage');
+ const cuts={id:'hair-cuts',title:'Hair Cuts',subservices:[{name:'Hair cut',price:'AED 99'}]};
+ const hair={id:'hair-treatments',title:'Hair Treatments',subservices:[{name:'Blow Dry',price:'AED 110'},{name:'Upstyle Simple',price:'AED 351'},{name:'Hair Spa',price:'AED 200'}]};
+ const makeup={id:'makeup',title:'Makeup Services',subservices:[{name:'Bridal Makeup',price:'AED 600'},{name:'Day Makeup',price:'AED 250'}]};
+ const items=[cuts,hair,makeup];
+ expect(heroServiceSelection(items,'hair')).toBe(cuts);
+ expect(heroServiceSelection(items,'style')?.subservices).toEqual(hair.subservices.slice(0,2));
+ expect(heroServiceSelection(items,'bridal')?.subservices).toEqual([makeup.subservices[0],hair.subservices[1]]);
+ expect(heroServiceSelection([],'bridal')).toBeUndefined();
+});
