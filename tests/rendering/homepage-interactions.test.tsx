@@ -94,3 +94,11 @@ it('keeps one price on each package and no long dashes on its visible label',()=
  expect(selected.textContent).not.toMatch(/[—–]/);
  expect(document.querySelector('.lz-package-detail')?.textContent).not.toMatch(/AED/);
 });
+
+it('settles on one hero scene and does not flicker when scrolling around the threshold',async()=>{
+ const {nextHeroScene}=await import('../../src/components/HomePage');
+ expect(nextHeroScene(false,.32)).toBe(false);
+ expect(nextHeroScene(false,.36)).toBe(true);
+ expect(nextHeroScene(true,.32)).toBe(true);
+ expect(nextHeroScene(true,.26)).toBe(false);
+});

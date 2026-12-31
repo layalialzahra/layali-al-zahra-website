@@ -71,6 +71,9 @@ type HomeOffer = (typeof legacyOffersData)[number] & { bookingUrl?: string };
 const offerCarouselItems = (items: HomeOffer[]) => items.filter((item) => item?.title && item.image);
 
 // Wrap carousel indices safely even after a CMS list shrinks or becomes empty.
+// Hysteresis prevents scroll jitter around the scene switch. Only one panel is visible.
+export function nextHeroScene(active:boolean,progress:number){return active ? progress>.27 : progress>=.35;}
+
 export function wrapIndex(index: number, length: number) {
   return length > 0 ? ((index % length) + length) % length : 0;
 }
@@ -214,8 +217,6 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
     return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
   }, []);
   const [featureActive, setFeatureActive] = useState(false);
-  const [featureVisible, setFeatureVisible] = useState(false);
-  const [coverVisible, setCoverVisible] = useState(true);
   useEffect(() => { setMenuOpen(false); }, [featureActive, pastHero]);
   useEffect(() => { if (!menuOpen) return; const close = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); }; window.addEventListener('keydown', close);return () => window.removeEventListener('keydown', close); }, [menuOpen]);
   const [services, setServices] = useState<ServiceCategoryCard[]>(fallbackServiceCategories);
@@ -260,10 +261,8 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
   const cardScale = useTransform(sceneProgress, [0, 0.9], [0.975, 1]);
   const cardLift = useTransform(sceneProgress, [0, 0.9], [5, 0]);
   const cardRadius = useTransform(sceneProgress, [0, 0.9], [24, 14]);
-  const coverOpacity = useTransform(sceneProgress, [0, 0.22, 0.43], [1, 1, 0]);
   const coverPhotoScale = useTransform(sceneProgress, [0, 0.43], [1, 1.055]);
   const coverCopyY = useTransform(sceneProgress, [0, 0.4], [0, -12]);
-  const featureOpacity = useTransform(sceneProgress, [0.22, 0.43], [0, 1]);
   const featureY = useTransform(sceneProgress, [0.2, 0.43], [18, 0]);
   const portraitOneY = useTransform(sceneProgress, [0.23, 0.44], [20, 0]);
   const portraitTwoY = useTransform(sceneProgress, [0.23, 0.46], [28, 0]);
@@ -271,9 +270,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
 
   useMotionValueEvent(easedProgress, 'change', (value) => {
     if (!reducedMotion) {
-      setFeatureVisible(value > 0.2);
-      setCoverVisible(value < 0.43);
-      setFeatureActive(value > 0.34);
+      setFeatureActive(current=>nextHeroScene(current,value));
     }
   });
 
@@ -439,7 +436,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
           <div className="lz-atmosphere" aria-hidden="true" />
           <div className="lz-atmosphere-word" aria-hidden="true">LAYALI AL ZAHRA</div>
           <motion.article className="lz-scene-card" style={{ scale: cardScale, y: cardLift, borderRadius: cardRadius }}>
-            <motion.section className="lz-cover" style={{ opacity: coverOpacity, visibility: coverVisible ? 'visible' : 'hidden' }} aria-hidden={featureActive} {...(featureActive ? { inert: '' } : {})}>
+            <motion.section className="lz-cover" initial={false} style={{ visibility: featureActive ? 'hidden' : 'visible' }} animate={{opacity:featureActive?0:1}} transition={{duration:reducedMotion?0:.22}} aria-hidden={featureActive} {...(featureActive ? { inert: '' } : {})}>
               <motion.img className="lz-cover__photo" src={heroPhoto} alt="A guest enjoying a quiet moment in a warm, softly lit salon" fetchpriority="high" style={{ scale: coverPhotoScale }} />
               <div className="lz-cover__shade" aria-hidden="true" />
               <PanelHeader menuOpen={menuOpen} setMenuOpen={setMenuOpen} reducedMotion={reducedMotion} />
@@ -450,7 +447,7 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
               </motion.div></div>
             </motion.section>
 
-            <motion.section className="lz-fit-panel" style={{ opacity: featureOpacity, y: featureY, visibility: featureVisible ? 'visible' : 'hidden' }} aria-hidden={!featureActive} {...(!featureActive ? { inert: '' } : {})}>
+            <motion.section className="lz-fit-panel" initial={false} style={{ y: featureY, visibility: featureActive ? 'visible' : 'hidden' }} animate={{opacity:featureActive?1:0}} transition={{duration:reducedMotion?0:.22}} aria-hidden={!featureActive} {...(!featureActive ? { inert: '' } : {})}>
               <PanelHeader inverse menuOpen={menuOpen} setMenuOpen={setMenuOpen} reducedMotion={reducedMotion} />
               <div className="lz-fit-panel__body">
                 <div className="lz-fit-panel__copy">
@@ -541,8 +538,8 @@ export default function HomePage({ onNavigate, reviews, disableInitialAnimations
           <div className="lz-offers__content">
             <div className="lz-offers__heading"><h2 id="lz-offers-title">Offers</h2><div className="lz-offers__controls">
               <button className="lz-outline" onClick={e=>setCatalog({mode:"offers",trigger:e.currentTarget})}>All offers</button>
-              <button className="lz-offers__arrow" type="button" onClick={() => moveOffer(-1)} aria-label="Previous offers" disabled={!offerBounds.previous}>‹</button>
-              <button className="lz-offers__arrow" type="button" onClick={() => moveOffer(1)} aria-label="Next offers" disabled={!offerBounds.next}>›</button>
+              {(offerBounds.previous||offerBounds.next)&&<><button className="lz-offers__arrow" type="button" onClick={() => moveOffer(-1)} aria-label="Previous offers" disabled={!offerBounds.previous}>‹</button>
+              <button className="lz-offers__arrow" type="button" onClick={() => moveOffer(1)} aria-label="Next offers" disabled={!offerBounds.next}>›</button></>}
             </div></div>
             <div ref={offerTrack} className="lz-offer-strip" role="group" aria-label="Salon offers">
               {featuredOffers.map(item=><button type="button" className="lz-offer-card" key={item.id} onClick={e=>setCatalog({mode:"offers",selected:item,trigger:e.currentTarget})}>

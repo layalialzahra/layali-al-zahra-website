@@ -14,7 +14,7 @@ const plainPackages:Record<string,string> = {
  'Gelish pedicure + gelish manicure + relaxing foot massage — the complete nail treat':'Gelish manicure, pedicure and foot massage.',
 };
 export function displayCopy(value:string):string {
- return String(value||'').replace(/\s*[—–]\s*/g, ': ').replace(/,\s+(and|or)\s+/gi, ' $1 ');
+ return String(value||'').replace(/(\d)\s*[—–]\s*(?=\d)/g, '$1 to ').replace(/\s*[—–]\s*/g, ': ').replace(/([^.!?;,\n]+,\s+[^.!?;,\n]+),\s+(and|or)\s+/gi, '$1 $2 ');
 }
 export function packageCopy(value:string):string {
  if(Object.hasOwn(plainPackages,value))return plainPackages[value];

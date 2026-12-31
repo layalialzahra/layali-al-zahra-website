@@ -40,7 +40,7 @@ const SANITIZE_OPTIONS = {
 
 export function sanitizeBody(value, editorialDisplay = false) {
   // Transform visible text only, not hrefs, source citations, attributes or stored CMS content.
-  const options = editorialDisplay ? {...SANITIZE_OPTIONS, textFilter:text=>text.replace(/\s*[—–]\s*/g, ': ')} : SANITIZE_OPTIONS;
+  const options = editorialDisplay ? {...SANITIZE_OPTIONS, textFilter:text=>text.replace(/(\d)\s*[—–]\s*(?=\d)/g, '$1 to ').replace(/\s*[—–]\s*/g, ': ')} : SANITIZE_OPTIONS;
   return sanitizeHtml(String(value || ""), options);
 }
 
